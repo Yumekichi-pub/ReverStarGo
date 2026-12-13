@@ -346,6 +346,15 @@
       </table>
       <button class="nav-link-btn" onclick="shareBattleRecord()">📤 戦績をシェア</button>
     </div>
+    <!-- v155: 記録の引き継ぎ -->
+    <div class="setup-section">
+      <h2>🔄 記録の引き継ぎ</h2>
+      <p class="transfer-lead">別のアドレスで遊んでいた記録を、このアプリへ移せます。</p>
+      <div class="setup-buttons-row">
+        <button class="setup-btn" onclick="showTransferExport()">📤 コードを作る</button>
+        <button class="setup-btn" onclick="showTransferImport()">📥 コードを読み込む</button>
+      </div>
+    </div>
     <button class="nav-link-btn" onclick="window.open('https://forms.gle/tNdF9em345JM5Ahw5','_blank')">💬 フィードバック</button>
     <button class="nav-link-btn" onclick="window.open('https://reverstargo.com/privacy.html','_blank')">🔒 プライバシーポリシー</button>
     <button class="nav-back-btn" onclick="showPage('main')">メインへ戻る</button>
@@ -732,6 +741,34 @@
   <!-- コピー完了トースト -->
   <div id="copy-toast" class="copy-toast">コピーしました！</div>
 
+  <!-- v155: 引き継ぎコードを作る -->
+  <div id="transfer-export-modal" style="display:none;" onclick="closeTransferModals()">
+    <div class="transfer-inner" onclick="event.stopPropagation()">
+      <h2>📤 引き継ぎコードを作る</h2>
+      <p>いまの記録をひとつの文字列にまとめました。<strong>すべてコピーして</strong>、移したい先のアプリで「コードを読み込む」に貼り付けてください。</p>
+      <div id="transfer-export-summary" class="transfer-summary"></div>
+      <textarea id="transfer-export-text" readonly onclick="this.select()"></textarea>
+      <div id="transfer-copy-msg" class="transfer-msg"></div>
+      <button class="transfer-main-btn" onclick="copyTransferCode()">📋 コードをコピー</button>
+      <p class="transfer-note">※ コードを作っても、この端末の記録は消えません。</p>
+      <button class="transfer-close-btn" onclick="closeTransferModals()">閉じる</button>
+    </div>
+  </div>
+
+  <!-- v155: 引き継ぎコードを読み込む -->
+  <div id="transfer-import-modal" style="display:none;" onclick="closeTransferModals()">
+    <div class="transfer-inner" onclick="event.stopPropagation()">
+      <h2>📥 引き継ぎコードを読み込む</h2>
+      <p>コピーしたコードを貼り付けて「確認する」を押してください。</p>
+      <textarea id="transfer-import-text" placeholder="RSG1: で始まる長い文字列を貼り付け"></textarea>
+      <div id="transfer-import-msg" class="transfer-msg"></div>
+      <div id="transfer-compare" class="transfer-summary" style="display:none;"></div>
+      <button class="transfer-main-btn" id="transfer-check-btn" onclick="checkTransferCode()">🔍 確認する</button>
+      <button class="transfer-main-btn transfer-danger" id="transfer-apply-btn" style="display:none;" onclick="applyTransferCode()">⚠ 置き換える</button>
+      <button class="transfer-close-btn" onclick="closeTransferModals()">閉じる</button>
+    </div>
+  </div>
+
   <!-- v154: 棋譜の説明ポップアップ -->
   <div id="kifu-help-popup" style="display:none;" onclick="closeKifuHelp()">
     <div class="kifu-help-inner" onclick="event.stopPropagation()">
@@ -961,6 +998,7 @@
   <script src="js/effects.js"></script>
   <script src="js/kifu.js"></script>
   <script src="js/promotion_ui.js"></script>
+  <script src="js/transfer.js"></script>
   <script src="js/main.js"></script>
 
   <!-- v63: 「いい手」トースト表示用要素 -->

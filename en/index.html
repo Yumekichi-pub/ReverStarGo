@@ -345,6 +345,15 @@
       </table>
       <button class="nav-link-btn" onclick="shareBattleRecord()">📤 Share Record</button>
     </div>
+    <!-- v155: transfer your records -->
+    <div class="setup-section">
+      <h2>🔄 Transfer Records</h2>
+      <p class="transfer-lead">Move records you built up at another address into this app.</p>
+      <div class="setup-buttons-row">
+        <button class="setup-btn" onclick="showTransferExport()">📤 Create Code</button>
+        <button class="setup-btn" onclick="showTransferImport()">📥 Load Code</button>
+      </div>
+    </div>
     <button class="nav-link-btn" onclick="window.location.href='mailto:hello@reverstargo.com'">📧 Feedback</button>
     <button class="nav-link-btn" onclick="window.open('https://reverstargo.com/en/privacy.html','_blank')">🔒 Privacy Policy</button>
     <button class="nav-back-btn" onclick="showPage('main')">Return to Main</button>
@@ -731,6 +740,34 @@
   <!-- Copy Toast -->
   <div id="copy-toast" class="copy-toast">Copied!</div>
 
+  <!-- v155: create a transfer code -->
+  <div id="transfer-export-modal" style="display:none;" onclick="closeTransferModals()">
+    <div class="transfer-inner" onclick="event.stopPropagation()">
+      <h2>📤 Create a transfer code</h2>
+      <p>Your records are gathered into one string. <strong>Copy all of it</strong> and paste it into &quot;Load Code&quot; in the app you want to move them to.</p>
+      <div id="transfer-export-summary" class="transfer-summary"></div>
+      <textarea id="transfer-export-text" readonly onclick="this.select()"></textarea>
+      <div id="transfer-copy-msg" class="transfer-msg"></div>
+      <button class="transfer-main-btn" onclick="copyTransferCode()">📋 Copy code</button>
+      <p class="transfer-note">* Creating a code does not erase anything on this device.</p>
+      <button class="transfer-close-btn" onclick="closeTransferModals()">Close</button>
+    </div>
+  </div>
+
+  <!-- v155: load a transfer code -->
+  <div id="transfer-import-modal" style="display:none;" onclick="closeTransferModals()">
+    <div class="transfer-inner" onclick="event.stopPropagation()">
+      <h2>📥 Load a transfer code</h2>
+      <p>Paste the code you copied, then press &quot;Check&quot;.</p>
+      <textarea id="transfer-import-text" placeholder="Paste the long string starting with RSG1:"></textarea>
+      <div id="transfer-import-msg" class="transfer-msg"></div>
+      <div id="transfer-compare" class="transfer-summary" style="display:none;"></div>
+      <button class="transfer-main-btn" id="transfer-check-btn" onclick="checkTransferCode()">🔍 Check</button>
+      <button class="transfer-main-btn transfer-danger" id="transfer-apply-btn" style="display:none;" onclick="applyTransferCode()">⚠ Replace</button>
+      <button class="transfer-close-btn" onclick="closeTransferModals()">Close</button>
+    </div>
+  </div>
+
   <!-- v154: game-record help popup -->
   <div id="kifu-help-popup" style="display:none;" onclick="closeKifuHelp()">
     <div class="kifu-help-inner" onclick="event.stopPropagation()">
@@ -960,6 +997,7 @@
   <script src="js/effects.js"></script>
   <script src="js/kifu.js"></script>
   <script src="js/promotion_ui.js"></script>
+  <script src="js/transfer.js"></script>
   <script src="js/main.js"></script>
 
   <!-- v63: Move quality toast element -->

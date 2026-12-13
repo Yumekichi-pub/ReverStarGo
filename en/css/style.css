@@ -1544,6 +1544,113 @@
       font-weight: normal;
     }
 
+    /* ===== v155: 記録の引き継ぎ ===== */
+    .transfer-lead {
+      font-size: 0.85rem;
+      color: rgba(224,216,192,0.75);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    #transfer-export-modal, #transfer-import-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      /* .setup-page が z-index:500 なので、それより上に置く */
+      z-index: 1300;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .transfer-inner {
+      background: linear-gradient(135deg, #1b2e22, #16281d);
+      border: 2px solid #c0a858;
+      border-radius: 18px;
+      padding: 20px 18px 16px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      color: #e0d8c0;
+      box-shadow: 0 10px 36px rgba(0,0,0,0.5);
+    }
+    .transfer-inner h2 {
+      color: #d4b860;
+      font-size: 1.15rem;
+      text-align: center;
+      margin: 0 0 12px 0;
+    }
+    .transfer-inner p {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin: 0 0 12px 0;
+    }
+    .transfer-summary {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(192,168,88,0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .transfer-summary b { color: #d4b860; }
+    .transfer-summary hr {
+      border: none;
+      border-top: 1px solid rgba(192,168,88,0.25);
+      margin: 10px 0;
+    }
+    .transfer-warn-line { color: #ffab70; font-weight: bold; }
+    #transfer-export-text, #transfer-import-text {
+      width: 100%;
+      height: 110px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(192,168,88,0.4);
+      background: rgba(0,0,0,0.35);
+      color: #e0d8c0;
+      resize: vertical;
+      word-break: break-all;
+    }
+    .transfer-msg { font-size: 0.84rem; margin: 8px 0 4px; min-height: 1.2em; }
+    .transfer-msg.ok { color: #6fd88a; }
+    .transfer-msg.warn { color: #ffab70; }
+    .transfer-main-btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c09020, #a07818);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .transfer-main-btn.transfer-danger {
+      background: linear-gradient(135deg, #c04830, #a03820);
+    }
+    .transfer-note {
+      font-size: 0.76rem !important;
+      color: rgba(224,216,192,0.6);
+      margin-top: 10px !important;
+    }
+    .transfer-close-btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1.5px solid rgba(192,168,88,0.5);
+      border-radius: 12px;
+      background: transparent;
+      color: #d4b860;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
     /* ===== v154: 棋譜の説明ポップアップ（棋譜を全員に開放） ===== */
     #kifu-help-popup {
       position: fixed;
