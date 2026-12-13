@@ -106,6 +106,14 @@
         <span class="menu-tile-icon">📋</span>
         <span class="menu-tile-label">Records</span>
       </div>
+      <!-- Training course tile (Great Cosmos Training Room) -->
+      <div class="menu-tile small" onclick="showPage('training')">
+        <span class="menu-tile-corner tl"></span><span class="menu-tile-corner tr"></span>
+        <span class="menu-tile-corner bl"></span><span class="menu-tile-corner br"></span>
+        <img class="menu-tile-icon img-icon" src="cosmo/training.png" alt="">
+        <span class="menu-tile-icon emoji-icon">🪐</span>
+        <span class="menu-tile-label">Training</span>
+      </div>
       <div class="menu-tile small" onclick="showRankList()">
         <span class="menu-tile-corner tl"></span><span class="menu-tile-corner tr"></span>
         <span class="menu-tile-corner bl"></span><span class="menu-tile-corner br"></span>
@@ -115,7 +123,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v155-en</p>
+    <p class="app-version">RSG-v157-en</p>
   </div>
 
   <!-- Game Setup Page -->
@@ -210,6 +218,85 @@
     <button id="start-game-btn" onclick="startGame()">Start Game</button>
     <button class="nav-link-btn" onclick="showPage('custom')">⚙ Go to Custom Settings</button>
     <button class="nav-back-btn" id="game-setup-back" onclick="showPage('main')">Return to Main</button>
+  </div>
+
+  <!-- Training course "Great Cosmos Training Room" page -->
+  <div id="setup-training" class="setup-page dark-theme" style="display:none;">
+    <h1 class="page-title">🪐 Great Cosmos Training Room</h1>
+
+    <!-- Mode select (entrance) -->
+    <div id="training-mode-select">
+      <div id="training-account-display" class="setup-section training-account"></div>
+      <div class="setup-section training-mode-section">
+        <button class="training-mode-help-btn" onclick="showTrainingModeHelp('juku')" title="About Train with the Master">？</button>
+        <button class="setup-btn training-mode-btn" onclick="enterTrainingMode('juku')">
+          <img src="cosmo/sisyo.png" alt="Master" class="training-mode-icon">
+          <span class="training-mode-label">Train with the Master</span>
+        </button>
+        <p class="training-mode-desc">No ranking up, but you can hear the Master&#39;s verdict and undo as many times as you like.</p>
+      </div>
+      <div class="setup-section training-mode-section">
+        <button class="training-mode-help-btn" onclick="showTrainingModeHelp('real')" title="About Rank Up for Real">？</button>
+        <button class="setup-btn training-mode-btn" onclick="enterTrainingMode('real')">
+          <img src="cosmo/jissen.png" alt="Real match" class="training-mode-icon">
+          <span class="training-mode-label">Rank Up for Real</span>
+        </button>
+        <p class="training-mode-desc">No help from the Master and only one undo. Your results are recorded and you can climb the ranks.</p>
+      </div>
+      <button class="nav-back-btn" onclick="showPage('main')">Return to Main</button>
+    </div>
+
+    <!-- Detail screen (after choosing a mode) -->
+    <div id="training-detail-area" style="display:none;">
+      <h2 id="training-detail-title" class="training-detail-title"></h2>
+      <div class="setup-section training-account"></div>
+      <div class="setup-section">
+        <h2>Choose your color</h2>
+        <div class="setup-buttons-row">
+          <button class="setup-btn selected" data-tcolor="black" onclick="selectTrainingColor('black')">● Black (1st)</button>
+          <button class="setup-btn" data-tcolor="white" onclick="selectTrainingColor('white')">○ White (2nd)</button>
+        </div>
+      </div>
+      <div class="setup-section" data-course="sun">
+        <h2>☀ Solar System Course</h2>
+        <div class="setup-buttons">
+          <button class="setup-btn selected" data-tlevel="6" onclick="selectTrainingLevel(6)">Lv.6</button>
+          <button class="setup-btn" data-tlevel="7" onclick="selectTrainingLevel(7)">Lv.7</button>
+        </div>
+      </div>
+      <div class="setup-section" data-course="galaxy">
+        <h2>🌌 Galaxy Course</h2>
+        <div class="setup-buttons">
+          <button class="setup-btn" data-tlevel="9" onclick="selectTrainingLevel(9)">Lv.9</button>
+          <button class="setup-btn" data-tlevel="10" onclick="selectTrainingLevel(10)">Lv.10</button>
+        </div>
+      </div>
+      <!-- Training rank-up match (RM Best of 7). Shown only when available -->
+      <div id="training-promotion-section" class="setup-section promotion-section" style="display:none;">
+        <h2 id="training-promotion-title">⚔ Training Rank-Up Match</h2>
+        <p id="training-promotion-desc"></p>
+        <p id="training-promotion-progress" style="display:none;"></p>
+        <button class="promotion-start-btn" onclick="startTrainingExam()">⚔ Challenge</button>
+      </div>
+      <div class="setup-section">
+        <div class="setup-buttons-row">
+          <button class="setup-btn" onclick="showTrainingRanks()">📊 Ranks</button>
+          <button class="setup-btn" id="training-records-btn" onclick="showTrainingRecords()">📈 Record</button>
+        </div>
+      </div>
+      <button id="start-training-btn" onclick="startTrainingGame()">Start Game</button>
+      <button class="nav-link-btn" onclick="showPage('custom')">⚙ Go to Custom Settings</button>
+      <button class="nav-back-btn" onclick="backToTrainingEntry()">Back to Training Room top</button>
+    </div>
+  </div>
+
+  <!-- Training mode help modal (shared by both modes) -->
+  <div id="training-mode-help-modal" style="display:none;" onclick="closeTrainingModeHelp()">
+    <div class="training-mode-help-inner" onclick="event.stopPropagation()">
+      <h2 id="training-mode-help-title"></h2>
+      <div id="training-mode-help-body"></div>
+      <button class="training-mode-help-close" onclick="closeTrainingModeHelp()">Close</button>
+    </div>
   </div>
 
   <!-- Custom Settings Page -->
@@ -696,6 +783,13 @@
   <footer id="controls">
     <button id="restart-btn">Return to Setup</button>
     <button id="undo-btn" disabled>Undo</button>
+    <!-- v156: Redo — shown only in "Train with the Master" mode -->
+    <button id="redo-btn" disabled>Redo</button>
+    <!-- v156: angry-Master popup, layered over Undo / Redo -->
+    <div id="juku-bad-confirm" style="display:none;">
+      <button id="juku-bad-undo-btn">Go back and rethink</button>
+      <button id="juku-bad-continue-btn">Keep going</button>
+    </div>
   </footer>
 
   <!-- Replay Controls -->
@@ -999,6 +1093,8 @@
   <script src="js/effects.js"></script>
   <script src="js/kifu.js"></script>
   <script src="js/promotion_ui.js"></script>
+  <script src="js/training.js"></script>
+  <script src="js/training_juku.js"></script>
   <script src="js/transfer.js"></script>
   <script src="js/main.js"></script>
 

@@ -433,12 +433,6 @@ function updateRestartBtnState() {
     btn.disabled = !!reverseMatch;
     return;
   }
-  // RM 進行中（結果モーダル非表示も含む）→ PENDING_KEY 残存で戻れば必ず負け → disable
-  if (reverseMatch) { btn.disabled = true; return; }
-  // ゲーム未開始 → enable
-  if (!gameStarted) { btn.disabled = false; return; }
-  // _xm モード・チュートリアル中 → 影響なし → enable
-  if (_xmOn || isTutorial || tutorialMiniGame) { btn.disabled = false; return; }
   // v156: 修行コースは戦績の対象外なので、人間が1手も打っていなければ戻れる
   //   （RM 中でも、修行コースなら離脱時に1敗が付かないので安全）
   if (typeof isTrainingMode === 'function' && isTrainingMode()) {
@@ -451,6 +445,12 @@ function updateRestartBtnState() {
     btn.disabled = !notMovedYet;
     return;
   }
+  // RM 進行中（結果モーダル非表示も含む）→ PENDING_KEY 残存で戻れば必ず負け → disable
+  if (reverseMatch) { btn.disabled = true; return; }
+  // ゲーム未開始 → enable
+  if (!gameStarted) { btn.disabled = false; return; }
+  // _xm モード・チュートリアル中 → 影響なし → enable
+  if (_xmOn || isTutorial || tutorialMiniGame) { btn.disabled = false; return; }
   // CPU対戦で人間がまだ1手も打ってない（v62 ルール: 白番で CPU が先に打った状態など）→ enable
   if (battleMode === 'cpu') {
     const playerNotMoved = !moveHistory.some(m => m.player === humanColor);

@@ -45,6 +45,8 @@ function updateStoreLink() {
 function showPage(page) {
   // ランクアップマッチ中でも画面移動は自由（進捗は localStorage に保持される）
   // 対戦中の離脱のみ 1 敗扱い（REVERSE_MATCH_PENDING_KEY で管理）
+  // v156: 盤面以外へ移るときは修行コースの背景を外す
+  document.body.classList.remove('training-sun-bg', 'training-galaxy-bg', 'juku-mode');
   document.getElementById('setup-main').style.display = 'none';
   document.getElementById('setup-game').style.display = 'none';
   document.getElementById('setup-custom').style.display = 'none';
@@ -53,6 +55,9 @@ function showPage(page) {
   document.getElementById('setup-trophies').style.display = 'none';
   document.getElementById('setup-rules').style.display = 'none';
   document.getElementById('setup-kifu').style.display = 'none';
+  // v156: 修行コース
+  const trainingEl = document.getElementById('setup-training');
+  if (trainingEl) trainingEl.style.display = 'none';
   if (page === 'main') {
     document.getElementById('setup-main').style.display = 'flex';
     updatePlayerNameDisplay();
@@ -108,5 +113,18 @@ function showPage(page) {
   } else if (page === 'kifu') {
     document.getElementById('setup-kifu').style.display = 'flex';
     renderKifuList();
+  } else if (page === 'training') {
+    // v156: 修行コース「大宇宙の修行部屋」
+    if (trainingEl) trainingEl.style.display = 'flex';
+    if (typeof applyTrainingUnlocks === 'function') applyTrainingUnlocks();
+    // モードが決まっていれば詳細画面、未設定なら入口を出す
+    if (typeof trainingMode !== 'undefined' && trainingMode) {
+      if (typeof enterTrainingMode === 'function') enterTrainingMode(trainingMode);
+    } else {
+      const sel = document.getElementById('training-mode-select');
+      const detail = document.getElementById('training-detail-area');
+      if (sel) sel.style.display = '';
+      if (detail) detail.style.display = 'none';
+    }
   }
 }

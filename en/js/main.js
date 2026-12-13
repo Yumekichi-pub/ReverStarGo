@@ -20,6 +20,8 @@ if (typeof loadClockSetting === 'function') loadClockSetting();
 if (typeof olUpdateResumeButton === 'function') olUpdateResumeButton();
 // v81: 戦績データの署名移行（初回のみ。既存テスターのランク維持 + 以降の改ざん検知を有効化）
 if (typeof _rsgInit === 'function') _rsgInit();
+// v156: 修行コースの 19.4/19.9/25.4/25.9 を昇格試験に切り替えた分の引き継ぎ。初回のみ
+if (typeof _migrateTrainingExams === 'function') _migrateTrainingExams();
 // セットアップ画面が表示されるのでゲームは startGame() から開始
 loadSettings();
 promotionExam = loadPromotionExam(); // 昇格試験の復元

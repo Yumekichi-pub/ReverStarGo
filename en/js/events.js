@@ -155,6 +155,9 @@ function initGame() {
   undoSnapshot = null;      // Undoリセット
   undoUsed = false;         // Undo使用済みリセット
   gameStarted = false;      // ゲーム開始フラグリセット
+  // v156: 「師匠と修行」専用の undo/redo スタックもリセット
+  if (typeof jukuUndoStack !== 'undefined') jukuUndoStack = [];
+  if (typeof jukuRedoStack !== 'undefined') jukuRedoStack = [];
   const undoBtn = document.getElementById('undo-btn');
   undoBtn.disabled = true;
   undoBtn.textContent = 'Undo';
@@ -177,7 +180,17 @@ function initGame() {
     document.getElementById('black-role').innerHTML = humanColor === 'black' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
     document.getElementById('white-role').innerHTML = humanColor === 'white' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
     document.getElementById('level-badge').style.display = '';
-    let badgeText = cpuLevel >= 6 ? LEVEL_NAMES[cpuLevel-1] : `Lv.${cpuLevel}`;
+    // v156: 修行コースは trainingLevel (6/7/9/10) を出す。
+    //   FINAL の cpuLevel=11 と太陽系 Lv.7 の内部値 11 が被るので、
+    //   cpuLevel ではなく isTrainingMode() で見分ける。
+    let badgeText;
+    if (typeof isTrainingMode === 'function' && isTrainingMode()) {
+      badgeText = `Lv.${trainingLevel}`;
+    } else if (cpuLevel >= 6) {
+      badgeText = LEVEL_NAMES[cpuLevel-1];
+    } else {
+      badgeText = `Lv.${cpuLevel}`;
+    }
     // Reverse Match 中は 1/2 or 2/2 の表示を追加（v41〜）
     if (reverseMatch) {
       badgeText += ` 🏆 ${reverseMatch.round}/2`;
@@ -190,6 +203,10 @@ function initGame() {
   document.getElementById('turn-modal').style.display = 'none';
   document.getElementById('gp-modal').style.display = 'none';
   document.getElementById('controls').style.display = '';
+  // v156: 修行コース中は「修行部屋に戻る」
+  document.getElementById('restart-btn').textContent =
+    (typeof isTrainingMode === 'function' && isTrainingMode())
+      ? 'Back to Training Room' : 'Return to Setup';
   // v77: ゲーム状態に応じて「ゲーム設定に戻る」の有効/無効を更新
   updateRestartBtnState();
   updateTodayRecordDisplay();
@@ -416,6 +433,18 @@ function updateRestartBtnState() {
     btn.disabled = !!reverseMatch;
     return;
   }
+  // v156: 修行コースは戦績の対象外なので、人間が1手も打っていなければ戻れる
+  //   （RM 中でも、修行コースなら離脱時に1敗が付かないので安全）
+  if (typeof isTrainingMode === 'function' && isTrainingMode()) {
+    // 「師匠と修行」はいつでも戻れる（途中でやめて実戦へ移れるように）
+    if (typeof trainingMode !== 'undefined' && trainingMode === 'juku') {
+      btn.disabled = false;
+      return;
+    }
+    const notMovedYet = !moveHistory.some(m => m.player === humanColor);
+    btn.disabled = !notMovedYet;
+    return;
+  }
   // RM 進行中（結果モーダル非表示も含む）→ PENDING_KEY 残存で戻れば必ず負け → disable
   if (reverseMatch) { btn.disabled = true; return; }
   // ゲーム未開始 → enable
@@ -465,6 +494,9 @@ document.getElementById('restart-btn').addEventListener('click', (ev) => {
   const quitMsg = document.querySelector('.quit-confirm-inner p');
   if (battleMode === 'two') {
     quitMsg.innerHTML = '⚠ Cancel the match?';
+  } else if (typeof trainingMode !== 'undefined' && trainingMode === 'juku') {
+    // v156: 「師匠と修行」は戦績に残らないので、負けではなく中断の確認だけ
+    quitMsg.innerHTML = '🪐 If you go back to the Training Room,<br>you <strong>cannot resume this game</strong>.<br>Are you sure?';
   } else {
     quitMsg.innerHTML = '⚠ If you quit the game,<br>it counts as a <strong>loss</strong>.<br>Are you sure?';
   }
@@ -476,8 +508,10 @@ function confirmQuit() {
   // Reverse Match 中ならフラグをクリア（v44〜）
   clearReverseMatchPending();
   reverseMatch = null;
-  // 負けとして記録（CPU対戦・チュートリアル以外、開発者モード以外）
-  if (battleMode === 'cpu' && !isTutorial && !tutorialMiniGame && !_xmOn) {
+  // v156: 「師匠と修行」は戦績の対象外（純粋な学びの場）
+  const _isJukuQuit = typeof trainingMode !== 'undefined' && trainingMode === 'juku';
+  // 負けとして記録（CPU対戦・チュートリアル以外、開発者モード以外、師匠と修行以外）
+  if (battleMode === 'cpu' && !isTutorial && !tutorialMiniGame && !_xmOn && !_isJukuQuit) {
     const record = loadBattleRecord();
     const lvKey = String(cpuLevel);
     record[lvKey].lose++;
@@ -516,6 +550,11 @@ function backToSetupPage() {
   if (typeof tpRm !== 'undefined') tpRm = null;
   const _paBtn = document.getElementById('play-again-btn');
   if (_paBtn) _paBtn.textContent = 'Play Again';
+  // v156: 修行コース中・終了後は大宇宙の修行部屋へ戻る
+  if (typeof isTrainingMode === 'function' && isTrainingMode()) {
+    showPage('training');
+    return;
+  }
   if (isDailySetup) {
     isDailySetup = false;
     showPage('daily');
