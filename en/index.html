@@ -115,7 +115,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v154-en</p>
+    <p class="app-version">RSG-v155-en</p>
   </div>
 
   <!-- Game Setup Page -->
@@ -347,11 +347,12 @@
     </div>
     <!-- v155: transfer your records -->
     <div class="setup-section">
-      <h2>🔄 Transfer Records</h2>
-      <p class="transfer-lead">Move records you built up at another address into this app.</p>
+      <h2>🔄 Move Your Records</h2>
+      <p class="transfer-lead">Carry this device's records over when you change phone or browser.<br>
+      <span class="transfer-lead-note">* As long as you play on the same device in the same browser, your records stay put on their own.</span></p>
       <div class="setup-buttons-row">
-        <button class="setup-btn" onclick="showTransferExport()">📤 Create Code</button>
-        <button class="setup-btn" onclick="showTransferImport()">📥 Load Code</button>
+        <button class="setup-btn" onclick="showTransferExport()">📤 Take Out</button>
+        <button class="setup-btn" onclick="showTransferImport()">📥 Bring In</button>
       </div>
     </div>
     <button class="nav-link-btn" onclick="window.location.href='mailto:hello@reverstargo.com'">📧 Feedback</button>
@@ -743,8 +744,8 @@
   <!-- v155: create a transfer code -->
   <div id="transfer-export-modal" style="display:none;" onclick="closeTransferModals()">
     <div class="transfer-inner" onclick="event.stopPropagation()">
-      <h2>📤 Create a transfer code</h2>
-      <p>Your records are gathered into one string. <strong>Copy all of it</strong> and paste it into &quot;Load Code&quot; in the app you want to move them to.</p>
+      <h2>📤 Take your records out</h2>
+      <p>This device's records are gathered into one string. <strong>Copy all of it</strong> and paste it into &quot;📥 Bring In&quot; on the device you want to move them to.</p>
       <div id="transfer-export-summary" class="transfer-summary"></div>
       <textarea id="transfer-export-text" readonly onclick="this.select()"></textarea>
       <div id="transfer-copy-msg" class="transfer-msg"></div>
@@ -757,8 +758,9 @@
   <!-- v155: load a transfer code -->
   <div id="transfer-import-modal" style="display:none;" onclick="closeTransferModals()">
     <div class="transfer-inner" onclick="event.stopPropagation()">
-      <h2>📥 Load a transfer code</h2>
-      <p>Paste the code you copied, then press &quot;Check&quot;.</p>
+      <h2>📥 Bring records in</h2>
+      <p>Paste the code you took out, then press &quot;Check&quot;.<br>
+      <strong>This device's records will be replaced by the code.</strong></p>
       <textarea id="transfer-import-text" placeholder="Paste the long string starting with RSG1:"></textarea>
       <div id="transfer-import-msg" class="transfer-msg"></div>
       <div id="transfer-compare" class="transfer-summary" style="display:none;"></div>

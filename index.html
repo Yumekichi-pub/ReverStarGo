@@ -115,7 +115,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v154</p>
+    <p class="app-version">RSG-v155</p>
   </div>
 
   <!-- ゲーム設定ページ（新規） -->
@@ -348,11 +348,12 @@
     </div>
     <!-- v155: 記録の引き継ぎ -->
     <div class="setup-section">
-      <h2>🔄 記録の引き継ぎ</h2>
-      <p class="transfer-lead">別のアドレスで遊んでいた記録を、このアプリへ移せます。</p>
+      <h2>🔄 記録の持ち出し・取り込み</h2>
+      <p class="transfer-lead">機種変更やブラウザを変えるときに、この端末の記録をまるごと移せます。<br>
+      <span class="transfer-lead-note">※ 同じ端末の同じブラウザで遊ぶ限り、何もしなくても記録は残ります。</span></p>
       <div class="setup-buttons-row">
-        <button class="setup-btn" onclick="showTransferExport()">📤 コードを作る</button>
-        <button class="setup-btn" onclick="showTransferImport()">📥 コードを読み込む</button>
+        <button class="setup-btn" onclick="showTransferExport()">📤 持ち出す</button>
+        <button class="setup-btn" onclick="showTransferImport()">📥 取り込む</button>
       </div>
     </div>
     <button class="nav-link-btn" onclick="window.open('https://forms.gle/tNdF9em345JM5Ahw5','_blank')">💬 フィードバック</button>
@@ -744,8 +745,8 @@
   <!-- v155: 引き継ぎコードを作る -->
   <div id="transfer-export-modal" style="display:none;" onclick="closeTransferModals()">
     <div class="transfer-inner" onclick="event.stopPropagation()">
-      <h2>📤 引き継ぎコードを作る</h2>
-      <p>いまの記録をひとつの文字列にまとめました。<strong>すべてコピーして</strong>、移したい先のアプリで「コードを読み込む」に貼り付けてください。</p>
+      <h2>📤 記録を持ち出す</h2>
+      <p>この端末の記録をひとつの文字列にまとめました。<strong>すべてコピーして</strong>、移したい先の端末で「📥 取り込む」に貼り付けてください。</p>
       <div id="transfer-export-summary" class="transfer-summary"></div>
       <textarea id="transfer-export-text" readonly onclick="this.select()"></textarea>
       <div id="transfer-copy-msg" class="transfer-msg"></div>
@@ -758,8 +759,9 @@
   <!-- v155: 引き継ぎコードを読み込む -->
   <div id="transfer-import-modal" style="display:none;" onclick="closeTransferModals()">
     <div class="transfer-inner" onclick="event.stopPropagation()">
-      <h2>📥 引き継ぎコードを読み込む</h2>
-      <p>コピーしたコードを貼り付けて「確認する」を押してください。</p>
+      <h2>📥 記録を取り込む</h2>
+      <p>持ち出したコードを貼り付けて「確認する」を押してください。<br>
+      <strong>この端末の記録は、コードの中身に置き換わります。</strong></p>
       <textarea id="transfer-import-text" placeholder="RSG1: で始まる長い文字列を貼り付け"></textarea>
       <div id="transfer-import-msg" class="transfer-msg"></div>
       <div id="transfer-compare" class="transfer-summary" style="display:none;"></div>
