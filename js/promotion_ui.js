@@ -76,6 +76,19 @@ function getMatchLabel(winsNeeded, level) {
 
 function updatePromotionGameStatus() {
   const statusEl = document.getElementById('promotion-game-status');
+  // v156: 修行コースの昇格試験中は、そちらの進み具合を出す
+  if (typeof trainingExam !== 'undefined' && trainingExam) {
+    const def = TRAINING_EXAMS[trainingExam.examKey];
+    const ranks = (def && def.course === 'sun') ? TRAINING_SUN_RANKS : TRAINING_GALAXY_RANKS;
+    const target = (def && ranks) ? ranks[def.rankIdx - 1] : null;
+    const tMatchNum = trainingExam.wins + trainingExam.losses + 1;
+    const tColor = humanColor === 'black' ? '●黒' : '○白';
+    statusEl.style.display = '';
+    statusEl.innerHTML =
+      `⚔ 修行ランクアップマッチ ${target ? target.rank + ' ' + target.name : ''}（RM 7番勝負）<br>` +
+      `第${tMatchNum}試合 ${tColor}（${trainingExam.wins}勝${trainingExam.losses}敗）`;
+    return;
+  }
   if (!promotionExam || !examGameActive) {   // v149: 息抜きの対局では帯を出さない
     statusEl.style.display = 'none';
     return;
@@ -211,3 +224,7 @@ document.getElementById('rules-modal').addEventListener('click', (e) => {
     document.getElementById('rules-modal').style.display = 'none';
   }
 });
+
+// v156: 「1手進む」(redo) — 「師匠と修行」モードのみ機能
+const _redoBtn = document.getElementById('redo-btn');
+if (_redoBtn) _redoBtn.addEventListener('click', redoMove);

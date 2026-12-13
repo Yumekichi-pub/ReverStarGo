@@ -13,6 +13,45 @@ let undoUsed = false;          // 1ゲームに1回のみ
 let gameStarted = false;       // 最初の一手が打たれたか
 let lastResultShareText = null; // 結果画面のシェア用テキスト（CPU対戦の終局時に組み立て）
 
+// v156: 「師匠と修行」モード専用の複数手 undo / redo スタック
+//   ゲーム開始まで連続して戻れる + 戻った分だけ進める
+//   新しい手を打つと redo スタックは破棄（標準的な undo/redo の挙動）
+let jukuUndoStack = [];
+let jukuRedoStack = [];
+
+function _isJukuMode() {
+  return typeof isTrainingMode === 'function' && isTrainingMode()
+    && (typeof trainingMode === 'undefined' || trainingMode === 'juku');
+}
+
+function _makeJukuSnapshot() {
+  return {
+    board: { ...board },
+    captured: { ...captured },
+    current: current,
+    prevBoardSnapshot: prevBoardSnapshot ? { ...prevBoardSnapshot } : null,
+    lastMove: lastMove ? [...lastMove] : null,
+    boardHistory: boardHistory.map(b => ({ ...b })),
+    moveHistory: moveHistory.map(m => ({ ...m }))
+  };
+}
+
+function _applyJukuSnapshot(snap) {
+  board = { ...snap.board };
+  captured = { ...snap.captured };
+  current = snap.current;
+  prevBoardSnapshot = snap.prevBoardSnapshot ? { ...snap.prevBoardSnapshot } : null;
+  lastMove = snap.lastMove ? [...snap.lastMove] : null;
+  boardHistory = snap.boardHistory.map(b => ({ ...b }));
+  moveHistory = snap.moveHistory.map(m => ({ ...m }));
+}
+
+function updateRedoButton() {
+  const btn = document.getElementById('redo-btn');
+  if (!btn) return;
+  btn.disabled = !_isJukuMode() || jukuRedoStack.length === 0;
+}
+
 /**
  * v148: いまの humanColor を「ゲーム設定」の選択状態と保存領域へ反映する。
  *
@@ -40,7 +79,19 @@ function saveUndoState() {
   //   囲み取りの結果が見えてしまうので、人間相手に戻せると答えを覗くのと
   //   同じになる。CPU戦は本人が決めればよいので、そのまま残す。
   if (typeof battleMode !== 'undefined' && battleMode === 'two') return;
-  if (undoUsed) return; // 既に使用済みなら保存しない
+  const inJuku = _isJukuMode();
+  if (undoUsed && !inJuku) return; // 既に使用済みなら保存しない（通常・実戦時）
+
+  // v156: 「師匠と修行」はスタックに積む。新しい手なので redo は捨てる
+  if (inJuku) {
+    jukuUndoStack.push(_makeJukuSnapshot());
+    jukuRedoStack = [];
+    const undoBtn = document.getElementById('undo-btn');
+    if (undoBtn) undoBtn.disabled = false;
+    updateRedoButton();
+    return;
+  }
+
   undoSnapshot = {
     board: { ...board },
     captured: { ...captured },
@@ -54,7 +105,29 @@ function saveUndoState() {
 }
 
 function undoMove() {
-  if (!undoSnapshot || isAnimating || undoUsed) return;
+  const inJuku = _isJukuMode();
+  if (isAnimating) return;
+
+  // v156: 「師匠と修行」は何手でも戻せる（戻した分は redo に積む）
+  if (inJuku) {
+    if (jukuUndoStack.length === 0) return;
+    jukuRedoStack.push(_makeJukuSnapshot());
+    _applyJukuSnapshot(jukuUndoStack.pop());
+    document.getElementById('turn-modal').style.display = 'none';
+    document.getElementById('gp-modal').style.display = 'none';
+    document.getElementById('controls').style.display = '';
+    const undoBtn = document.getElementById('undo-btn');
+    if (undoBtn) {
+      undoBtn.disabled = jukuUndoStack.length === 0;
+      undoBtn.textContent = '1手戻る';
+    }
+    updateRedoButton();
+    updateScore();
+    render(getValidMoves(current));
+    return;
+  }
+
+  if (!undoSnapshot || undoUsed) return;
   document.getElementById('turn-modal').style.display = 'none';
   document.getElementById('gp-modal').style.display = 'none';
   document.getElementById('controls').style.display = '';
@@ -70,6 +143,27 @@ function undoMove() {
   const btn = document.getElementById('undo-btn');
   btn.disabled = true;
   btn.textContent = '1手戻る（済）';
+  updateScore();
+  const validMoves = getValidMoves(current);
+  render(validMoves);
+}
+
+// v156: 「1手進む」(Redo) — 修行モード専用
+function redoMove() {
+  if (!_isJukuMode()) return;
+  if (isAnimating) return;
+  if (jukuRedoStack.length === 0) return;
+  jukuUndoStack.push(_makeJukuSnapshot());
+  _applyJukuSnapshot(jukuRedoStack.pop());
+  document.getElementById('turn-modal').style.display = 'none';
+  document.getElementById('gp-modal').style.display = 'none';
+  document.getElementById('controls').style.display = '';
+  const undoBtn = document.getElementById('undo-btn');
+  if (undoBtn) {
+    undoBtn.disabled = false;
+    undoBtn.textContent = '1手戻る';
+  }
+  updateRedoButton();
   updateScore();
   const validMoves = getValidMoves(current);
   render(validMoves);
@@ -148,6 +242,10 @@ function endGame() {
   // ゲーム終了時は「1手戻る」を完全に無効化（勝利2重カウント防止）
   undoUsed = true;
   undoSnapshot = null;
+  // v156: 「師匠と修行」用のスタックも空にして「1手進む」も無効化
+  jukuUndoStack = [];
+  jukuRedoStack = [];
+  if (typeof updateRedoButton === 'function') updateRedoButton();
   const undoBtnEnd = document.getElementById('undo-btn');
   if (undoBtnEnd) {
     undoBtnEnd.disabled = true;
@@ -386,7 +484,79 @@ function endGame() {
       } else { sessionWins.draw++; msg = `引き分け (黒${bTotal} vs 白${wTotal})`; }
     }
     // 戦績を保存
-    if (!tutorialMiniGame) {
+    // v156: 修行コース (cpuLevel = 11/13/14/21) は戦績/昇格対象外（既知の課題、後で専用 key で記録予定）
+    const isTrainingMatch = cpuLevel >= 11;
+    // v156: 修行コースは「実戦」モードのみ専用 key で記録
+    //   「師匠と修行」モードは記録対象外（純粋な学びの場）
+    const _isTrainingReal = isTrainingMatch
+      && (typeof trainingMode !== 'undefined' && trainingMode === 'real');
+    if (!tutorialMiniGame && _isTrainingReal) {
+      // v156: ランクアップ前のランクを記録
+      const _prevTrainingRanks = (typeof calculateTrainingRank === 'function')
+        ? calculateTrainingRank() : null;
+      const tRecord = loadTrainingRecord();
+      const lvKey = String(cpuLevel);
+      if (tRecord[lvKey]) {
+        if (soundType === 'win') tRecord[lvKey].win++;
+        else if (soundType === 'lose') tRecord[lvKey].lose++;
+        else tRecord[lvKey].draw++;
+        saveTrainingRecord(tRecord);
+      }
+      // v156: 修行コースの昇格試験（RM 7番勝負）中なら、その結果も記録する。
+      //   合格するとランクが上がるので、下のランクアップ判定より先に置く。
+      if (typeof trainingExam !== 'undefined' && trainingExam) {
+        const tMatchNum = trainingExam.wins + trainingExam.losses + 1;
+        const tRes = recordTrainingExamResult(soundType === 'win');
+        if (tRes) {
+          if (tRes.passed) {
+            if (tRes.careerPass) {
+              msg += `\n\n🎉 試験 通算${tRes.career.wins}勝達成！\n修行ランクアップマッチ 合格！`;
+            } else {
+              msg += `\n\n🎉 修行ランクアップマッチ 合格！\nRM 7番勝負: ${tRes.exam.wins}勝${tRes.exam.losses}敗`;
+            }
+            // v145.6: 「🔓 Lv.7 解放」は下のランクアップ側で出すので、ここでは出さない
+          } else {
+            let tCareerMsg = '';
+            if (tRes.def && tRes.def.careerWins > 0) {
+              tCareerMsg = `\n通算: ${tRes.career.wins}勝（あと${tRes.def.careerWins - tRes.career.wins}勝で昇格）`;
+            }
+            msg += `\n\n😢 修行ランクアップマッチ 不合格...\nRM 7番勝負: ${tRes.exam.wins}勝${tRes.exam.losses}敗${tCareerMsg}\nもう一度挑戦できます！`;
+          }
+        } else {
+          // まだ続く（ここに来る時は clearTrainingExam されていない）
+          const tNext = trainingExam.wins + trainingExam.losses + 1;
+          msg += `\n\n⚔ 修行ランクアップマッチ（RM 7番勝負）\n第${tMatchNum}試合終了\n` +
+                 `${trainingExam.wins}勝${trainingExam.losses}敗（次: 第${tNext}試合）`;
+        }
+      }
+      // v156: ランクアップ判定（戦績更新後）と通知メッセージ追記
+      if (_prevTrainingRanks && typeof calculateTrainingRank === 'function') {
+        const newRanks = calculateTrainingRank();
+        if (newRanks.sunRank > _prevTrainingRanks.sunRank
+            && typeof TRAINING_SUN_RANKS !== 'undefined') {
+          const r = TRAINING_SUN_RANKS[newRanks.sunRank - 1];
+          msg += `\n\n🌟 太陽系ランクアップ！\n${r.rank} ${r.name} 達成！`;
+          // v145.6: レベルが開くときは「解放」まで書く（「🔓 Lv.7 解放」）。
+          //   修了（「修行終了 MAX へ」など）はそのまま出す。
+          if (r.unlock) {
+            const u = String(r.unlock).replace(/<br>/g, ' ');
+            msg += `\n🔓 ${u}` + (/^Lv\.\d+$/.test(u) ? ' 解放' : '');
+          }
+        }
+        if (newRanks.galaxyRank > _prevTrainingRanks.galaxyRank
+            && typeof TRAINING_GALAXY_RANKS !== 'undefined') {
+          const r = TRAINING_GALAXY_RANKS[newRanks.galaxyRank - 1];
+          msg += `\n\n🌟 銀河系ランクアップ！\n${r.rank} ${r.name} 達成！`;
+          // v145.6: レベルが開くときは「解放」まで書く（「🔓 Lv.7 解放」）。
+          //   修了（「修行終了 MAX へ」など）はそのまま出す。
+          if (r.unlock) {
+            const u = String(r.unlock).replace(/<br>/g, ' ');
+            msg += `\n🔓 ${u}` + (/^Lv\.\d+$/.test(u) ? ' 解放' : '');
+          }
+        }
+      }
+    }
+    if (!tutorialMiniGame && !isTrainingMatch) {
       const record = loadBattleRecord();
       const lvKey = String(cpuLevel);
       if (soundType === 'win') record[lvKey].win++;

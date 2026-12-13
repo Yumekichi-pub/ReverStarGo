@@ -197,7 +197,9 @@ function startGame() {
   }
 
   // v69: 初めて RM 対戦が始まる直前にリバースマッチ説明モーダルを表示
-  if (reverseMatch && typeof hasSeenRmIntro === 'function' && !hasSeenRmIntro()) {
+  // v156: 修行コース中はスキップ（そこに辿り着く頃には RM は体験済みのため）
+  const inTraining = typeof isTrainingMode === 'function' && isTrainingMode();
+  if (reverseMatch && typeof hasSeenRmIntro === 'function' && !hasSeenRmIntro() && !inTraining) {
     showReverseMatchIntro(() => {
       markRmIntroSeen();
       document.getElementById('setup-game').style.display = 'none';
@@ -328,7 +330,16 @@ async function executeMove(q, r, s, gpColor) {
   // 候補手数・順位・cpuLevel・battleMode・手数・石差などの条件をすべて満たした時のみ
   // 1〜3 のランクを返す。それ以外は null（表示なし）。
   let _moveQualityRank = null;
-  try { _moveQualityRank = evaluateMoveQuality(q, r, s, current); } catch (e) {}
+  // v156: 「師匠と修行」モードのみ師匠の評価。それ以外は通常の「いい手」評価
+  let _jukuKind = null;
+  const _inJukuMode = typeof isTrainingMode === 'function' && isTrainingMode()
+    && (typeof trainingMode === 'undefined' || trainingMode === 'juku');
+  if (_inJukuMode) {
+    // 実際にコールした CP の色も渡す（色の良し悪しを師匠の顔に出すため）
+    try { _jukuKind = evaluateJukuMove(q, r, s, current, gpColor); } catch (e) {}
+  } else {
+    try { _moveQualityRank = evaluateMoveQuality(q, r, s, current); } catch (e) {}
+  }
 
   try {
     // コウ判定用：手を打つ前のボード状態を記録
@@ -348,6 +359,10 @@ async function executeMove(q, r, s, gpColor) {
     // v63: 「いい手」表示（手を置いた直後、フリップアニメと並行）
     if (_moveQualityRank) {
       try { showMoveQuality(_moveQualityRank); } catch (e) {}
+    }
+    // v156: 「師匠と修行」なら師匠の言葉を出す
+    if (_jukuKind) {
+      try { showJukuToast(_jukuKind); } catch (e) {}
     }
 
     // b. コールがあればCP石をフリップ前に配置
@@ -397,7 +412,13 @@ async function executeMove(q, r, s, gpColor) {
 
       // v66: キャプチャ称賛（プレイヤー手で 3個以上取った時）
       // 設計B: 多く取った時はこちらを優先表示、「いい手」評価は evaluateMoveQuality 内で既にスキップ済み
-      try { showCaptureBonus(allCaptured.length, current); } catch (e) {}
+      // v156: 修行モードではキャプチャ演出で師匠トーストが消えるので出し直す。
+      //   通常の「お手柄！」は出さず、師匠の言葉で褒める運用にする。
+      if (_inJukuMode && _jukuKind) {
+        try { showJukuToast(_jukuKind); } catch (e) {}
+      } else {
+        try { showCaptureBonus(allCaptured.length, current); } catch (e) {}
+      }
     }
 
     // f. CPにまだ石が残っていたらリセット
@@ -437,6 +458,18 @@ async function executeMove(q, r, s, gpColor) {
     if (typeof clockOnMoveDone === 'function') clockOnMoveDone(current);
 
     current = opp(current);
+    // v156: 「師匠と修行」で bad 評価が出たら、CPU が打つ前に一度立ち止まらせる。
+    //   そのまま進むと「悪い手 → 負ける → 学べない」で終わってしまう。
+    if (_jukuKind === 'bad' && _inJukuMode && typeof showJukuBadConfirmModal === 'function') {
+      const _choice = await showJukuBadConfirmModal();
+      if (_choice === 'undo') {
+        // undoMove は冒頭で isAnimating を見るので、先に解除してから呼ぶ
+        isAnimating = false;
+        if (typeof undoMove === 'function') undoMove();
+        return;
+      }
+    }
+
     await updateGame(true);
   } finally {
     isAnimating = false;
