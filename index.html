@@ -100,7 +100,7 @@
         <span class="menu-tile-label">ルール</span>
       </div>
       <!-- 棋譜タイル（プレミアム機能として将来復活予定） -->
-      <div class="menu-tile small" onclick="showPage('kifu')" style="display:none;">
+      <div class="menu-tile small" onclick="showPage('kifu')">
         <span class="menu-tile-corner tl"></span><span class="menu-tile-corner tr"></span>
         <span class="menu-tile-corner bl"></span><span class="menu-tile-corner br"></span>
         <span class="menu-tile-icon">📋</span>
@@ -115,7 +115,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v153</p>
+    <p class="app-version">RSG-v154</p>
   </div>
 
   <!-- ゲーム設定ページ（新規） -->
@@ -454,7 +454,7 @@
 
   <!-- 棋譜一覧ページ -->
   <div id="setup-kifu" class="setup-page dark-theme" style="display:none;">
-    <h1 class="page-title">📋 棋譜一覧</h1>
+    <h1 class="page-title">📋 棋譜一覧 <button class="daily-help-btn" onclick="showKifuHelp()">？</button></h1>
     <div id="kifu-list-container" class="kifu-list"></div>
     <button class="nav-back-btn" onclick="showPage('game-setup')">対戦へ戻る</button>
     <button class="nav-back-btn" onclick="showPage('main')">メインへ戻る</button>
@@ -731,6 +731,32 @@
 
   <!-- コピー完了トースト -->
   <div id="copy-toast" class="copy-toast">コピーしました！</div>
+
+  <!-- v154: 棋譜の説明ポップアップ -->
+  <div id="kifu-help-popup" style="display:none;" onclick="closeKifuHelp()">
+    <div class="kifu-help-inner" onclick="event.stopPropagation()">
+      <h2>📋 棋譜って何？</h2>
+      <p>その日のあなたの試合を「録画」のように残しておけます。</p>
+      <div class="help-section-title">⭐ 保存のしかた</div>
+      <ul>
+        <li>ゲーム終了の結果画面に出る「⭐ 棋譜の保存」ボタンを押す</li>
+        <li>メモ欄に短い言葉を入れておくと、後で見つけやすい</li>
+        <li>リバースマッチは1局目の終了時にも保存できます</li>
+      </ul>
+      <div class="help-section-title">▶ 見かえし方</div>
+      <ul>
+        <li>一覧の「棋譜」ボタンで、その試合を最初から再生します</li>
+        <li>一手ずつ進めたり戻したりして、自分の手を振り返れます</li>
+      </ul>
+      <div class="help-section-title">🗑 整理のしかた</div>
+      <ul>
+        <li>いらなくなった棋譜は「削除」ボタンで個別に消せます</li>
+        <li>最大30件まで保存。古いものから自動的に消えていきます</li>
+      </ul>
+      <button class="kifu-help-link-btn" onclick="closeKifuHelp(); showNotationMap();">📊 棋譜の表記法（マスのラベル）を見る</button>
+      <button class="kifu-help-close-btn" onclick="closeKifuHelp()">閉じる</button>
+    </div>
+  </div>
 
   <!-- 棋譜テキスト表示モーダル -->
   <div id="notation-modal">

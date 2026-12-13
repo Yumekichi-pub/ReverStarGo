@@ -298,9 +298,17 @@ function endGame() {
       playAgainBtn1.textContent = '2局目へ ▶';
       // v131: RM 1局目の中間結果では「これで終了」を出さない
       if (_finishBtn) _finishBtn.style.display = 'none';
-      // 棋譜ボタン・デイリーボタン・シェアボタン非表示（1局目は中間結果のため）
+      // デイリーボタン・シェアボタン非表示（1局目は中間結果のため）
       document.getElementById('back-to-daily-btn').style.display = 'none';
-      document.getElementById('kifu-btn-row').style.display = 'none';
+      // v154: 1局目の棋譜もここで保存できるようにする。
+      //   このとき humanColor は既に2局目用へ入れ替わっているが、
+      //   saveGameRecord 側が round1Result から1局目の色を拾う。
+      document.getElementById('kifu-btn-row').style.display = '';
+      const _saveBtnR1 = document.getElementById('save-game-btn');
+      if (_saveBtnR1) {
+        _saveBtnR1.textContent = '⭐ 1局目の棋譜を保存';
+        _saveBtnR1.disabled = false;
+      }
       document.getElementById('goto-kifu-btn').style.display = 'none';
       const shareBtnR1 = document.getElementById('share-result-btn');
       if (shareBtnR1) shareBtnR1.style.display = 'none';
@@ -506,8 +514,8 @@ function endGame() {
   }
   // デイリーチャレンジの場合は「デイリーへ戻る」ボタンを表示
   document.getElementById('back-to-daily-btn').style.display = isDailySetup ? '' : 'none';
-  // 棋譜ボタン（プレミアム機能として将来復活予定のため、現在は常に非表示）
-  document.getElementById('kifu-btn-row').style.display = 'none';
+  // v154: 棋譜を全員に開放したので常に表示する
+  document.getElementById('kifu-btn-row').style.display = '';
   document.getElementById('save-game-btn').textContent = '⭐ 棋譜の保存';
   document.getElementById('save-game-btn').disabled = false;
   document.getElementById('goto-kifu-btn').style.display = 'none';

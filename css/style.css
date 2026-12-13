@@ -1544,6 +1544,76 @@
       font-weight: normal;
     }
 
+    /* ===== v154: 棋譜の説明ポップアップ（棋譜を全員に開放） ===== */
+    #kifu-help-popup {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 1300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    /* 「？」ボタンが透明な要素に押し負けないように重ねる */
+    .daily-help-btn {
+      position: relative;
+      z-index: 10;
+    }
+    .kifu-help-inner {
+      background: linear-gradient(135deg, #2a2e5a, #3a4080);
+      border: 2px solid #7986cb;
+      border-radius: 16px;
+      padding: 22px 24px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    .kifu-help-inner h2 {
+      color: #ffd54f;
+      text-align: center;
+      margin: 0 0 16px 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
+    .kifu-help-inner p { margin: 0 0 12px 0; line-height: 1.6; }
+    .kifu-help-inner ul { margin: 8px 0 16px; padding-left: 22px; line-height: 1.7; }
+    .kifu-help-inner li { margin-bottom: 6px; }
+    .kifu-help-inner .help-section-title {
+      color: #ffd54f;
+      font-weight: bold;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+    /* ヘルプから表記法マップへ飛ぶボタン */
+    .kifu-help-link-btn {
+      display: block;
+      margin: 18px auto 0;
+      padding: 10px 24px;
+      border: 2px solid #7986cb;
+      border-radius: 10px;
+      background: rgba(121,134,203,0.25);
+      color: #ffd54f;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .kifu-help-link-btn:hover { background: rgba(121,134,203,0.4); }
+    .kifu-help-close-btn {
+      display: block;
+      margin: 14px auto 0;
+      padding: 10px 32px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c0a858, #a08030);
+      color: #1a1a1a;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     /* ===== v152: トロフィーを大きく見る ===== */
     /* せっかくの絵なので、押したら全体がしっかり見える大きさで出す。
        背景を暗く落として、トロフィーだけに目が行くようにしている。 */

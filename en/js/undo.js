@@ -287,9 +287,17 @@ function endGame() {
       playAgainBtn1.textContent = 'Round 2 ▶';
       // v131: RM 1局目の中間結果では「これで終了」を出さない
       if (_finishBtn) _finishBtn.style.display = 'none';
-      // 棋譜ボタン・デイリーボタン・シェアボタン非表示（1局目は中間結果のため）
+      // デイリーボタン・シェアボタン非表示（1局目は中間結果のため）
       document.getElementById('back-to-daily-btn').style.display = 'none';
-      document.getElementById('kifu-btn-row').style.display = 'none';
+      // v154: allow saving the round-1 record here too. humanColor has
+      //   already flipped for round 2; saveGameRecord picks the round-1
+      //   colour out of round1Result.
+      document.getElementById('kifu-btn-row').style.display = '';
+      const _saveBtnR1 = document.getElementById('save-game-btn');
+      if (_saveBtnR1) {
+        _saveBtnR1.textContent = '⭐ Save Game 1 Record';
+        _saveBtnR1.disabled = false;
+      }
       document.getElementById('goto-kifu-btn').style.display = 'none';
       const shareBtnR1 = document.getElementById('share-result-btn');
       if (shareBtnR1) shareBtnR1.style.display = 'none';
@@ -496,8 +504,8 @@ function endGame() {
   }
   // デイリーチャレンジの場合は「デイリーへ戻る」ボタンを表示
   document.getElementById('back-to-daily-btn').style.display = isDailySetup ? '' : 'none';
-  // 棋譜ボタン（プレミアム機能として将来復活予定のため、現在は常に非表示）
-  document.getElementById('kifu-btn-row').style.display = 'none';
+  // v154: game records are open to everyone now, so always show this
+  document.getElementById('kifu-btn-row').style.display = '';
   document.getElementById('save-game-btn').textContent = '⭐ Save Record';
   document.getElementById('save-game-btn').disabled = false;
   document.getElementById('goto-kifu-btn').style.display = 'none';

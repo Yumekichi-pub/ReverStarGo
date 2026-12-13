@@ -42,8 +42,7 @@ function generateNotationText() {
     else if (_tpN) result = `${winColor === 'black' ? _tpN.b : _tpN.w}の勝ち`;
     else result = winColor === 'black' ? '黒の勝ち' : '白の勝ち';
   } else {
-    const lvName = cpuLevel >= 6 ? LEVEL_NAMES[cpuLevel-1] : `Lv.${cpuLevel}`;
-    matchLine = `${pName}（${pColor}） vs CPU ${lvName}`;
+    matchLine = `${pName}（${pColor}） vs CPU ${getKifuOpponentLabel(cpuLevel)}`;
     result = !winColor ? '引き分け' : (humanColor === winColor ? '勝利' : '敗北');
   }
 
@@ -242,7 +241,41 @@ function saveSavedGames(games) {
   localStorage.setItem(KIFU_STORAGE_KEY, JSON.stringify(games));
 }
 
+// v154: 棋譜の対戦相手ラベルを作る
+//   通常モード: 'Lv.1'〜'Lv.5' / 'MAX' / 'FINAL'
+//   修行モード: '修行 Lv.6' など（cpuLevel 11/13/14/21 は修行コース専用の内部値）
+function getKifuOpponentLabel(cpuLevel) {
+  const TRAINING_LV = { 21: 6, 11: 7, 13: 9, 14: 10 };
+  if (TRAINING_LV[cpuLevel] !== undefined) {
+    return `修行 Lv.${TRAINING_LV[cpuLevel]}`;
+  }
+  if (cpuLevel >= 6 && cpuLevel <= 7 && typeof LEVEL_NAMES !== 'undefined' && LEVEL_NAMES[cpuLevel - 1]) {
+    return LEVEL_NAMES[cpuLevel - 1];
+  }
+  return `Lv.${cpuLevel}`;
+}
+
+// v154: 棋譜の説明ポップアップ
+function showKifuHelp() {
+  const popup = document.getElementById('kifu-help-popup');
+  if (popup) popup.style.display = 'flex';
+}
+function closeKifuHelp() {
+  const popup = document.getElementById('kifu-help-popup');
+  if (popup) popup.style.display = 'none';
+}
+
 function saveGameRecord() {
+  // v154: リバースマッチ1局目の終了モーダルから保存したかを判定する。
+  //   1局目が終わった時点で humanColor は既に2局目用へ入れ替わっているので、
+  //   そのまま保存すると勝敗と色が逆さまに記録されてしまう。
+  //   round1Result に残っている1局目の色を使う。
+  const _isRound1Save = typeof reverseMatch !== 'undefined' && reverseMatch
+    && reverseMatch.round === 2
+    && reverseMatch.round1Result
+    && document.getElementById('result-modal').style.display !== 'none';
+  const _saveHumanColor = _isRound1Save ? reverseMatch.round1Result.humanColor : humanColor;
+
   // 最終結果を計算
   let bCount = 0, wCount = 0;
   for (const [q,r,s] of ALL_CELLS) {
@@ -265,11 +298,11 @@ function saveGameRecord() {
     result = bTotal > wTotal ? 'black-win' : wTotal > bTotal ? 'white-win' : kifuTiebreaker ? kifuTiebreaker + '-win' : 'draw';
   } else {
     if (bTotal > wTotal) {
-      result = humanColor === 'black' ? 'win' : 'lose';
+      result = _saveHumanColor === 'black' ? 'win' : 'lose';
     } else if (wTotal > bTotal) {
-      result = humanColor === 'white' ? 'win' : 'lose';
+      result = _saveHumanColor === 'white' ? 'win' : 'lose';
     } else if (kifuTiebreaker) {
-      result = humanColor === kifuTiebreaker ? 'win' : 'lose';
+      result = _saveHumanColor === kifuTiebreaker ? 'win' : 'lose';
     } else {
       result = 'draw';
     }
@@ -298,7 +331,7 @@ function saveGameRecord() {
     playerName: getPlayerName(),
     tpB: _tpKifuN ? _tpKifuN.b : null,
     tpW: _tpKifuN ? _tpKifuN.w : null,
-    humanColor: humanColor,
+    humanColor: _saveHumanColor,
     cpuLevel: cpuLevel,
     battleMode: battleMode,
     result: result,
@@ -306,7 +339,8 @@ function saveGameRecord() {
     wTotal: wTotal,
     moveCount: moveHistory.filter(m => m.type === 'move').length,
     moves: compactMoves,
-    memo: memo.trim().slice(0, 20),
+    // v154: 1局目の棋譜である旨をメモ末尾に補足
+    memo: (memo.trim().slice(0, 20) + (_isRound1Save ? ' (RM 1局目)' : '')).slice(0, 30),
     notation: generateNotationText()
   };
 
@@ -353,8 +387,7 @@ function renderKifuList() {
     } else {
       resultText = game.result === 'win' ? '勝利' : game.result === 'lose' ? '敗北' : '引き分け';
       resultClass = game.result === 'win' ? 'kifu-win' : game.result === 'lose' ? 'kifu-lose' : 'kifu-draw';
-      const lvName = game.cpuLevel >= 6 ? LEVEL_NAMES[game.cpuLevel-1] : `Lv.${game.cpuLevel}`;
-      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${lvName}`;
+      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${getKifuOpponentLabel(game.cpuLevel)}`;
     }
 
     html += `<div class="kifu-item">`;
@@ -426,7 +459,7 @@ function startReplay(idx) {
 
   // スコア表示のラベルを設定
   const lvName = replayData.battleMode === 'two' ? '2人対戦'
-    : replayData.cpuLevel >= 6 ? LEVEL_NAMES[replayData.cpuLevel-1] : `Lv.${replayData.cpuLevel}`;
+    : getKifuOpponentLabel(replayData.cpuLevel);
   if (replayData.battleMode === 'two') {
     // v101: 名前つき対局のリプレイはプレイヤー名を表示
     document.getElementById('black-role').textContent = replayData.tpB || '黒';
