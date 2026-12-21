@@ -252,7 +252,7 @@ function cpuChooseMove(validMoves, player) {
   // 「深さ解析index.html」で完成済みの実装を移植 (2026-05-02 11代目)
   // d1- (weighted 5:3:1): 太陽系 Lv.6
   //   1手読み (negamax depth=1) で全候補を評価し、上位3手を 5:3:1 の重みで weighted 選択
-  //   (最善手56%, 2位33%, 3位11%) — 達人より上、MAX 未満の調度よい揺らぎ
+  //   (最善手56%, 2位33%, 3位11%) — 強敵より上、MAX 未満の調度よい揺らぎ
   if (cpuLevel === 21) {
     const ranked = validMoves.map(([q,r,s]) => ({
       move:[q,r,s],
