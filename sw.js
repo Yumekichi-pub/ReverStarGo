@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reverstargo-v159';
+const CACHE_NAME = 'reverstargo-v160';
 const ASSETS = [
   '/',
   '/index.html',

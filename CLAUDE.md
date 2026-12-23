@@ -5,56 +5,29 @@ GitHub Pages で公開（`main` ブランチ＝本番）。Google Play: `com.yum
 
 ---
 
-## 🔴 次回やること（2026-12-21 時点・夢吉さんと合意済み）
+## ✅ 済んだこと
 
-### 旧用語「昇格試験 / exam」の掃除
+### 2026-12-23 / v160 — 旧用語「昇格試験 / exam」の掃除（修正完了）
 
-「昇格試験」は**ランクアップマッチ**に名前が変わったのに、古い言い方があちこちに残っている。
+「ランクアップマッチ / Rank-Up Match」に統一した。**全21か所**。
 
-2026-12-21 に `RSG_HP/en/ranks.html` の**レベル解放欄だけ先に修正済み**
-（`*Exam` → `*Rank-Up Match` の5行。公開・アップロード済み）。**残りは未着手。**
-
-| 場所 | 行 | 件数 | 内容 |
-|---|---|---|---|
-| `index.html` | 736, 1014 | 2 | 「その対局は**試験**には数えません」 |
-| `en/index.html` | 731, 1009 | 2 | "not counted towards the **exam**" |
-| `RSG_HP/rules.html` | 163 | 1 | 「その対局は**試験**には数えません」 |
-| `RSG_HP/en/ranks.html` | 7, 85, 88, 92, 97, 102, 103, 107, 108, 146 | 10 | 表の "Best of 5 **exam**" ほか、meta、RM 適用範囲 |
-| `RSG_HP/en/rules.html` | 136, 158, 161 | 3 | 適用範囲・試験カウント・通算20勝 |
-| `RSG_HP/en/features.html` | 178 | 1 | "Pass promotion **exams**" |
-| `RSG_HP/en/index.html` | 438 | 1 | "30 ranks, promotion **exams**" |
-| `RSG_HP/en/guide.html` | 117 | 1 | "stronger CPU levels and promotion **exams**" |
-
-`premium-monitor_ver/index.html` 729, 1025 にもあるが、**たたむ予定なので手を入れない**。
-
-#### 直し方
-
-日本語：「その対局は**試験**には数えません」→「その対局は**ランクアップマッチ**には数えません」
-
-英語の表は、**アプリ本体（`en/js/config.js` の `condition`）と同じ言い方**にそろえる：
-
-| 今 | 後 |
+| 場所 | 件数 |
 |---|---|
-| `Best of 5 exam` | `Win Best of 5` |
-| `Best of 7 exam` | `Win Best of 7` |
-| `Best of 5 RM exam` | `Win RM Best of 5` |
-| `Best of 7 RM exam` | `Win RM Best of 7` |
-| `Best of 15 RM exam` | `Win RM Best of 15` |
-| `Best of 11 RM exam` | `Win RM Best of 11` |
-| `Best of 21 RM exam` | `Win RM Best of 21` |
+| アプリ `index.html` / `en/index.html` | 各2 |
+| `RSG_HP/rules.html` | 1 |
+| `RSG_HP/en/ranks.html` | 10 |
+| `RSG_HP/en/rules.html` | 3 |
+| `RSG_HP/en/features.html` / `index.html` / `guide.html` | 各1 |
 
-文章中の `promotion exams` / `rank-up exams` → `rank-up matches`
+英語のランク表は、アプリ本体（`en/js/config.js` の `condition`）と同じ
+`Win Best of 5` / `Win RM Best of 5` 形式にそろえた。
 
-> ⚠ **検索は必ず大文字小文字を区別せずに**（`grep -rni exam`）。
-> 2026-12-21 に `Exam` だけ探して小文字の16か所を見落とした。
-> **変数名は直さないこと**（`trainingExam` `PROMOTION_EXAM_KEY` `startPromotionExam`
-> `examGameActive` など。日本語コメントの「昇格試験」もそのままでよい）。
+> **表記は `Rank-Up Match`（大文字）が正式。** 小文字の `rank-up match` は使わない。
+> `premium-monitor_ver/index.html` 729, 1025 には旧用語が残っているが、
+> たたむ予定なので意図的に触っていない。
 
-#### 作業後に必要なこと
-
-- アプリは **v160** にバージョンを上げる（`index.html` / `en/index.html` /
-  `sw.js` / `en/sw.js` の4か所。`premium-monitor_ver` は据え置き）
-- ホームページは ZIP を作って夢吉さんに渡す（日本語1ファイル＋英語5ファイル）
+⚠ 公開状況（`main` への反映・WADAX へのアップロード）は
+`git log origin/main` と実際のサイトで確かめること。このファイルには書いていない。
 
 ---
 
@@ -84,6 +57,7 @@ GitHub Pages で公開（`main` ブランチ＝本番）。Google Play: `com.yum
 3. **`RSG_HP/` には画像が入っていない。**
    まっさらな場所に展開すると画像が出ないので、
    「今あるフォルダに**上書き**展開してください」と必ず添える。
+   ブラウザで開いたときの画像 404 は異常ではない。
 
 4. **改行コードはファイルごとに保つ**（`io.open(..., newline='')` など）。
 
@@ -103,3 +77,15 @@ GitHub Pages で公開（`main` ブランチ＝本番）。Google Play: `com.yum
 
 7. **Service Worker はすべてネットワーク優先**なので、ファイルを足しても
    `ASSETS` 配列を触る必要はない。キャッシュ名のバージョンだけ上げる。
+
+8. **用語を探すときは大文字小文字を区別しない**（`grep -rni exam`）。
+   2026-12-21 に `Exam` だけ検索して小文字の16か所を見落とした。
+   ただし**変数名は直さないこと**（`trainingExam` `PROMOTION_EXAM_KEY`
+   `startPromotionExam` `examGameActive` など。日本語コメントの
+   「昇格試験」もそのままでよい）。
+
+9. **ローカルで `file://` 開きするとアプリの言語リダイレクトが誤作動する。**
+   `index.html` 冒頭のリダイレクトは `location.pathname` が `/en/` かどうかで
+   判定するため、`file:///home/.../en/index.html` だと英語版が `file:///en/` へ
+   飛んでしまう。動作確認はリポジトリ直下で `python3 -m http.server` を立てて
+   `http://127.0.0.1:PORT/` と `/en/` を開くこと（本番と同じパス構成になる）。
