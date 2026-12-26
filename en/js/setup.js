@@ -96,6 +96,16 @@ function selectHint(enabled) {
   document.querySelectorAll('[data-hint]').forEach(b => b.classList.remove('selected'));
   document.querySelector(`[data-hint="${enabled ? 'on' : 'off'}"]`).classList.add('selected');
 }
+// v165: 「Lv.5 まで開放」の切り替え。レベルボタンの鍵表示も即座に反映する。
+//   OFF に戻したとき、選択中のレベルが閉じていれば updateLevelButtons() が
+//   解放済みの最上位へ自動で戻してくれる。
+function selectUnlock5(enabled) {
+  unlockTo5 = enabled;
+  document.querySelectorAll('[data-unlock5]').forEach(b => b.classList.remove('selected'));
+  const btn = document.querySelector(`[data-unlock5="${enabled ? 'on' : 'off'}"]`);
+  if (btn) btn.classList.add('selected');
+  if (typeof updateLevelButtons === 'function') updateLevelButtons();
+}
 function selectBattleMode(mode) {
   battleMode = mode;
   document.querySelectorAll('[data-battle]').forEach(b => b.classList.remove('selected'));

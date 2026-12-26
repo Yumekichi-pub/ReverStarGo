@@ -123,7 +123,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v164-en</p>
+    <p class="app-version">RSG-v165-en</p>
   </div>
 
   <!-- Game Setup Page -->
@@ -325,6 +325,21 @@
           <button class="custom-btn selected" data-speed="2" onclick="selectSpeed(2)">Normal</button>
           <button class="custom-btn" data-speed="3" onclick="selectSpeed(3)">Fast</button>
         </div>
+      </div>
+
+      <!-- v165: 早く強い相手と戦いたい人向け。既定は OFF -->
+      <div class="custom-row">
+        <h3>Unlock up to Lv.5</h3>
+        <div class="btn-grid-2">
+          <button class="custom-btn" data-unlock5="on" onclick="selectUnlock5(true)">ON</button>
+          <button class="custom-btn selected" data-unlock5="off" onclick="selectUnlock5(false)">OFF</button>
+        </div>
+        <p style="margin:6px 2px 0;font-size:0.78rem;line-height:1.5;color:#e8dcc0;opacity:0.78;">
+          For players who want a challenge right away.<br>
+          Lv.1&ndash;5 become selectable at once.<br>
+          Ranks may skip ahead.<br>
+          MAX and FINAL are unchanged.
+        </p>
       </div>
 
       <div class="custom-row">

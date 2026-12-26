@@ -61,6 +61,8 @@ function showRankList() {
     let unlockLabel = '';
     for (let lv = 1; lv <= 7; lv++) {
       if (LEVEL_UNLOCK_RANK[lv] === i) {
+        // v165:「Lv.5 まで開放」が ON のときは Lv.1〜5 の解放欄を出さない（既に開いているため）
+        if (unlockTo5 && lv <= 5) continue;
         unlockLabel = lv >= 6 ? `🔓${LEVEL_NAMES[lv-1]}` : `🔓Lv.${lv}`;
       }
     }
@@ -143,6 +145,7 @@ function saveSettings() {
     moveQuality: moveQualityEnabled,
     moveQualityTwo: moveQualityTwoPlayerEnabled,
     menuIcon: menuIconStyle,
+    unlock5: unlockTo5,
     theme: currentThemeKey,
     bg: currentBgKey,
     name: playerName,
@@ -169,6 +172,7 @@ function loadSettings() {
       if (data.moveQuality !== undefined) selectMoveQuality(data.moveQuality);
       if (data.moveQualityTwo !== undefined) selectMoveQualityTwo(data.moveQualityTwo);
       if (data.menuIcon) selectMenuIcon(data.menuIcon);
+      if (data.unlock5 !== undefined) selectUnlock5(data.unlock5); // v165
       if (data.theme) selectTheme(data.theme);
       if (data.bg) selectBgColor(data.bg);
       if (data.name) {

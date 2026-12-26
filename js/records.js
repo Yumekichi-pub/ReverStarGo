@@ -546,6 +546,11 @@ const LEVEL_UNLOCK_RANK = [0, 0, 3, 6, 9, 13, 18, 24]; // index 0 unused, levels
  */
 function isLevelUnlocked(level) {
   if (_xmOn) return true; // _xmOn: 全レベル解放
+  // v165: カスタム設定「Lv.5 まで開放」が ON なら Lv.1〜5 は無条件で開く。
+  //   MAX（6）と FINAL（7）は従来どおりランク条件のまま。
+  //   ランク19 ダイヤモンドは passed(18)＝Lv.5 のリバースマッチ必須なので、
+  //   この設定で MAX まで素通りすることはない。
+  if (typeof unlockTo5 !== 'undefined' && unlockTo5 && level <= 5) return true;
   return calculateRank() >= LEVEL_UNLOCK_RANK[level];
 }
 
