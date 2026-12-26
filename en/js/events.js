@@ -557,6 +557,7 @@ function backToSetupPage() {
   }
   if (isDailySetup) {
     isDailySetup = false;
+    dailyChallengeDate = null; // v162: 日付も一緒に消す（残ると次の勝利が古い日を埋める）
     showPage('daily');
   } else if (promotionExam) {
     // ランクアップマッチ中はゲーム設定画面に直接戻す

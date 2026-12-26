@@ -562,11 +562,12 @@ function endGame() {
       //   入れられないので触らない。カレンダーのマークだけ付ける。
       //   修行部屋には日付を選ぶ入口が無いため、埋まるのは今日の分だけ。
       if (soundType === 'win') {
-        const dateToMark = dailyChallengeDate || getTodayStr();
+        // v162: 修行部屋には日付を選ぶ入口が無いので、必ず「今日」。
+        //   dailyChallengeDate（カレンダーで選んだ過去の日付）は見ない。
+        const dateToMark = getTodayStr();
         const dailyCompletion = (typeof registerDailyCompletion === 'function')
           ? registerDailyCompletion(dateToMark)
           : (markDailyComplete(dateToMark), null);
-        dailyChallengeDate = null;
         if (dailyCompletion) {
           if (dailyCompletion.monthCompleted) {
             msg += `\n\n🏆 ${dailyCompletion.month}月コンプリート！\n全${dailyCompletion.progress.total}日達成 — トロフィー獲得！`;
@@ -595,7 +596,12 @@ function endGame() {
       updateTodayRecordDisplay();
       // デイリーチャレンジ記録（v83: 新規達成時はお祝い演出を仕込む）
       if (soundType === 'win') {
-        const dateToMark = dailyChallengeDate || getTodayStr();
+        // v162: 過去の日付を埋めるのは「カレンダーから始めた対局」だけ。
+        //   dailyChallengeDate は勝ったときにしか消えないため、負けたあとも
+        //   残り続け、次に勝った別の対局が古い日付を埋めてしまっていた。
+        //   ゲーム設定画面が「📅 デイリー - ○月○日」と出す条件
+        //   （isDailySetup && dailyChallengeDate）と同じ判定にそろえる。
+        const dateToMark = (isDailySetup && dailyChallengeDate) ? dailyChallengeDate : getTodayStr();
         const dailyCompletion = (typeof registerDailyCompletion === 'function')
           ? registerDailyCompletion(dateToMark)
           : (markDailyComplete(dateToMark), null);

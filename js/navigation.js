@@ -83,7 +83,8 @@ function showPage(page) {
       battleSection.style.display = 'none';
       promoSection.style.display = 'none';
       backBtn.textContent = 'デイリーへ戻る';
-      backBtn.onclick = function() { isDailySetup = false; showPage('daily'); };
+      // v162: 日付も一緒に消す（残ると次の勝利が古い日を埋める）
+      backBtn.onclick = function() { isDailySetup = false; dailyChallengeDate = null; showPage('daily'); };
     } else {
       titleEl.textContent = '🎮 ゲーム設定';
       if (tutBtn) tutBtn.style.display = '';
