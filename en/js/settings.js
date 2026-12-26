@@ -13,6 +13,11 @@ function getPlayerName() {
   return playerName || 'You';
 }
 
+// v166: 名前を入れていない人は "You" なので、"You wins!" ではなく "You win!" と出す
+function winsText(name) {
+  return name === 'You' ? 'You win!' : `${name} wins!`;
+}
+
 function updatePlayerNameDisplay() {
   const el = document.getElementById('player-name-display');
   if (el) {

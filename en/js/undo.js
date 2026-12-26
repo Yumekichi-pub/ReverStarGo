@@ -443,7 +443,7 @@ function endGame() {
       if (smCapTiebreak) {
         smFinalMsg += `※ Tie on total → decided by total captured stones (You ${smHumanCapTotal} — CPU ${smCpuCapTotal})\n\n`;
       }
-      if (smWinner === 'human') smFinalMsg += `🎉 ${humanName} wins!`;
+      if (smWinner === 'human') smFinalMsg += `🎉 ${winsText(humanName)}`;
       else if (smWinner === 'cpu') smFinalMsg += `😢 CPU wins`;
       else smFinalMsg += `Draw`;
       msg = smFinalMsg;
@@ -459,16 +459,16 @@ function endGame() {
       const whiteLabel = humanColor === 'white' ? getPlayerName() : 'CPU';
       if (bTotal > wTotal) {
         sessionWins.black++;
-        msg = `${blackLabel} wins! (Black ${bTotal} vs White ${wTotal})`;
+        msg = `${winsText(blackLabel)} (Black ${bTotal} vs White ${wTotal})`;
         soundType = humanColor === 'black' ? 'win' : 'lose';
       } else if (wTotal > bTotal) {
         sessionWins.white++;
-        msg = `${whiteLabel} wins! (Black ${bTotal} vs White ${wTotal})`;
+        msg = `${winsText(whiteLabel)} (Black ${bTotal} vs White ${wTotal})`;
         soundType = humanColor === 'white' ? 'win' : 'lose';
       } else if (tiebreakWinner) {
         const winnerLabel = tiebreakWinner === 'black' ? blackLabel : whiteLabel;
         if (tiebreakWinner === 'black') sessionWins.black++; else sessionWins.white++;
-        msg = `${winnerLabel} wins! (Black ${bTotal} vs White ${wTotal})\n* Tiebreak by captured stones (Black ${captured.black} vs White ${captured.white})`;
+        msg = `${winsText(winnerLabel)} (Black ${bTotal} vs White ${wTotal})\n* Tiebreak by captured stones (Black ${captured.black} vs White ${captured.white})`;
         soundType = humanColor === tiebreakWinner ? 'win' : 'lose';
       } else { sessionWins.draw++; msg = `Draw (Black ${bTotal} vs White ${wTotal})`; }
     }

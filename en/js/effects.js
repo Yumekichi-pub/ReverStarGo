@@ -127,9 +127,9 @@ document.getElementById('level-unlock-yes-btn').addEventListener('click', () => 
   document.querySelectorAll('[data-level]').forEach(b => b.classList.remove('selected'));
   const lvBtn = document.querySelector(`[data-level="${_unlockedLevel}"]`);
   if (lvBtn) lvBtn.classList.add('selected');
-  saveSettings();
-  prevRank = calculateRank();
-  initGame();
+  // v166:「ゲーム開始」と同じ入口を通す。initGame() を直接呼んでいたため、
+  //   Lv.5・MAX・FINAL がリバースマッチにならず1局だけの対戦になっていた
+  startGame();
   _showPromoIfAnyAfterUnlock();
 });
 
