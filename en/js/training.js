@@ -278,11 +278,40 @@ function applyTrainingUnlocks() {
 //   修行部屋は「MAX を攻略するための道場」として作ったので Lv.6 から
 //   順に積む造りだったが、MAX を直接倒せた人に太陽系をやり直させる
 //   意味はない。Lv.10 だけは銀河系で勝ち進んでから（スピカ達成）のまま。
+// v164: 修行コースは「MAX は解放されたが勝てない」人のための場所なので、
+//   メインで MAX が解放される（ランク19 ダイヤモンド）まで入れない。
+//   銀河系が「MAX 撃破後」なので、太陽系＝MAX 解放／銀河系＝MAX 撃破で並ぶ。
+//   LEVEL_UNLOCK_RANK の index 6 が MAX（index 7 は FINAL）。
+function isTrainingCourseUnlocked() {
+  if (typeof devMode !== 'undefined' && devMode) return true;
+  if (typeof _xmOn !== 'undefined' && _xmOn) return true;
+  return (typeof isLevelUnlocked === 'function') ? isLevelUnlocked(6) : true;
+}
+
+// v164: メイン画面のタイルから呼ぶ。鍵がかかっていれば理由を出すだけ。
+function openTrainingCourse() {
+  if (!isTrainingCourseUnlocked()) {
+    if (typeof showToast === 'function') showToast('\u{1F512} ' + TRAINING_COURSE_HINT);
+    return;
+  }
+  showPage('training');
+}
+
+// v164: メイン画面のタイルに鍵マークを出す（レベルボタンと同じ作法）
+function updateTrainingTileLock() {
+  const tile = document.getElementById('training-tile');
+  if (!tile) return;
+  const label = tile.querySelector('.menu-tile-label');
+  const locked = !isTrainingCourseUnlocked();
+  tile.style.opacity = locked ? '0.55' : '';
+  if (label) label.textContent = locked ? '\u{1F512} Training' : 'Training';
+}
+
 function isTrainingLevelLocked(lv) {
   // v156: 公開版は _xmOn、プレミアムは devMode。どちらでも通るようにする
   if (typeof devMode !== 'undefined' && devMode) return false;
   if (typeof _xmOn !== 'undefined' && _xmOn) return false;
-  if (lv === 6) return false;
+  if (lv === 6) return !isTrainingCourseUnlocked();
   if (lv === 7) {
     if (hasDefeatedMainMax()) return false;
     return !(typeof isTrainingSunLv7Unlocked === 'function' && isTrainingSunLv7Unlocked());
@@ -296,7 +325,10 @@ function isTrainingLevelLocked(lv) {
   return false;
 }
 
+const TRAINING_COURSE_HINT = 'Unlocks when MAX opens at Rank 19 Diamond';
+
 function getTrainingLevelHint(lv) {
+  if (lv === 6)  return TRAINING_COURSE_HINT;
   if (lv === 7)  return 'Unlocks when you reach Luna (19.4), or beat MAX in the main game';
   if (lv === 9)  return 'Unlocks when you beat MAX in the main game';
   if (lv === 10) return 'Unlocks when you reach Spica (25.4)';

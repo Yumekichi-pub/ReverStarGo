@@ -62,6 +62,8 @@ function showPage(page) {
     updatePlayerNameDisplay();
     updateRankDisplay();
     updateDailyTileDate();
+    // v164: 修行コースの鍵マークを反映
+    if (typeof updateTrainingTileLock === 'function') updateTrainingTileLock();
   } else if (page === 'game-setup') {
     document.getElementById('setup-game').style.display = 'flex';
     updateLevelButtons();
@@ -76,7 +78,9 @@ function showPage(page) {
     const promoSection = document.getElementById('promotion-section');
     // v163: 「🪐 修行コースで挑戦」はデイリーのときだけ出す
     const dailyTrainBtn = document.getElementById('daily-training-btn');
-    if (dailyTrainBtn) dailyTrainBtn.style.display = (isDailySetup && dailyChallengeDate) ? '' : 'none';
+    // v164: 修行コースが開放されていなければ出さない
+    const trainOk = (typeof isTrainingCourseUnlocked !== 'function') || isTrainingCourseUnlocked();
+    if (dailyTrainBtn) dailyTrainBtn.style.display = (isDailySetup && dailyChallengeDate && trainOk) ? '' : 'none';
     if (isDailySetup && dailyChallengeDate) {
       const parts = dailyChallengeDate.split('-');
       const m = parseInt(parts[1]);
