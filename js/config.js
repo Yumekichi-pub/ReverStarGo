@@ -57,7 +57,7 @@ const LEVEL_NAMES = ['入門','初級','中級','上級','強敵','MAX','FINAL']
 // ===== プレイヤーランクシステム =====
 const RANKS = [
   { name: 'ペーパー', icon: 'icon/1.png', condition: '初期ランク' },              // 0  🔓Lv.1
-  { name: 'レザー', icon: 'icon/2.png', condition: 'Lv.1に初勝利' },             // 1
+  { name: 'レザー', icon: 'icon/2.png', condition: 'CPUに初勝利' },             // 1
   { name: 'ウッド', icon: 'icon/3.png', condition: 'Lv.1に累計3勝' },            // 2
   { name: 'ストーン', icon: 'icon/4.png', condition: '3番勝負で勝ち越し' },       // 3  🔓Lv.2
   { name: 'アイアン', icon: 'icon/5.png', condition: 'Lv.2に累計5勝' },          // 4

@@ -57,7 +57,7 @@ const LEVEL_NAMES = ['Entry','Beginner','Intermediate','Advanced','Formidable','
 // ===== プレイヤーランクシステム =====
 const RANKS = [
   { name: 'Paper', icon: 'icon/1.png', condition: 'Initial rank' },                  // 0  🔓Lv.1
-  { name: 'Leather', icon: 'icon/2.png', condition: 'First win at Lv.1' },           // 1
+  { name: 'Leather', icon: 'icon/2.png', condition: 'First win vs CPU' },           // 1
   { name: 'Wood', icon: 'icon/3.png', condition: '3 wins at Lv.1' },                 // 2
   { name: 'Stone', icon: 'icon/4.png', condition: 'Win Best of 3' },                 // 3  🔓Lv.2
   { name: 'Iron', icon: 'icon/5.png', condition: '5 wins at Lv.2' },                 // 4
