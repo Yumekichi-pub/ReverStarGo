@@ -25,8 +25,20 @@ GitHub Pages で公開（`main` ブランチ＝本番）。Google Play: `com.yum
 | `index.html` / `en/index.html` | 「もっと詳しく」に「📊 棋譜表記法」ボタン |
 | 既存12ページ（`privacy.html` 以外） | フッターナビに「棋譜表記法」/「Notation」 |
 
+さらに**修行コース（大宇宙の修行部屋）の案内**も追加した。
+
+| 場所 | 追加したもの |
+|---|---|
+| `features.html` / `en/features.html` | 節「修行コース」/「Training Course」＋ `info-card#training` ＋ 2モードの解説 |
+| `ranks.html` / `en/ranks.html` | `info-card#training` ＋ 太陽系9段階・銀河系9段階の表 |
+
+修行ランクは `js/training.js` の `TRAINING_SUN_RANKS` /
+`TRAINING_GALAXY_RANKS` と**同じ内容**（36項目を機械的に突き合わせ済み）。
+HP サーバーに `cosmo/` は無いので**アイコン画像は使っていない**。
+
 ヘッダーの横並びナビは混むので触っていない。
-文面はアプリの棋譜ヘルプ（`#kifu-help-popup`）と同じ内容にそろえた。
+文面はアプリの棋譜ヘルプ（`#kifu-help-popup`）と
+修行モード説明（`showTrainingModeHelp`）と同じ内容にそろえた。
 **アプリ本体は変更していない**ので版数は据え置き。
 
 > 経緯：棋譜表記法はアプリには元から入っていた（棋譜一覧 →「？」→
