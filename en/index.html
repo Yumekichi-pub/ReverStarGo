@@ -123,7 +123,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v162-en</p>
+    <p class="app-version">RSG-v163-en</p>
   </div>
 
   <!-- Game Setup Page -->
@@ -216,6 +216,8 @@
       <button class="promotion-start-btn" onclick="startPromotionExam()">⚔ Challenge</button>
     </div>
     <button id="start-game-btn" onclick="startGame()">Start Game</button>
+    <!-- v163: デイリーの日付を持ったまま修行部屋へ行く入口（デイリーのときだけ出す） -->
+    <button class="nav-link-btn" id="daily-training-btn" style="display:none;" onclick="goTrainingFromDaily()">🪐 Try in the Training Course</button>
     <button class="nav-link-btn" onclick="showPage('custom')">⚙ Go to Custom Settings</button>
     <button class="nav-back-btn" id="game-setup-back" onclick="showPage('main')">Return to Main</button>
   </div>
@@ -223,6 +225,9 @@
   <!-- Training course "Great Cosmos Training Room" page -->
   <div id="setup-training" class="setup-page dark-theme" style="display:none;">
     <h1 class="page-title">🪐 Great Cosmos Training Room</h1>
+    <!-- v163: デイリーの日付を持って入ってきたときだけ出す案内 -->
+    <div id="training-daily-banner" class="setup-section"
+         style="display:none;color:#f0e8d0;text-align:center;line-height:1.6;"></div>
 
     <!-- Mode select (entrance) -->
     <div id="training-mode-select">
@@ -243,7 +248,8 @@
         </button>
         <p class="training-mode-desc">No help from the Master and only one undo. Your results are recorded and you can climb the ranks.</p>
       </div>
-      <button class="nav-back-btn" onclick="showPage('main')">Return to Main</button>
+      <!-- v163: 出るときにデイリーの日付も捨てる -->
+      <button class="nav-back-btn" onclick="leaveTrainingRoom()">Return to Main</button>
     </div>
 
     <!-- Detail screen (after choosing a mode) -->
@@ -516,6 +522,7 @@
         <p>Clear all days in a month to earn a <strong>trophy</strong>! 🏆</p>
         <p>You can change settings like CPU level on the Game Setup screen after picking a date.</p>
         <p>A win in the Training Course's &quot;⚔️ Rank Up for Real&quot; mode clears that day too.</p>
+        <p>To clear a past date in the Training Course, pick the date first, then use <strong>&quot;🪐 Try in the Training Course&quot;</strong>.</p>
         <button class="daily-help-close-btn" onclick="hideDailyHelp()">Close</button>
       </div>
     </div>

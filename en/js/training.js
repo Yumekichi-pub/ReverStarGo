@@ -123,6 +123,7 @@ function showTrainingModeHelp(mode) {
         '<li>Galaxy course: Sirius → Altair → … → Deneb (9 ranks)</li>' +
         '<li>Every win is recorded; meet the condition and you rank up</li>' +
         '<li>A win also clears that day&#39;s Daily Challenge</li>' +
+        '<li>For a past date, pick it in Daily first, then use &quot;🪐 Try in the Training Course&quot;</li>' +
       '</ul>' +
       '<div class="help-section-title">🔒 Unlocking levels</div>' +
       '<ul>' +

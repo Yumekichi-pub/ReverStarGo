@@ -549,14 +549,15 @@ function endGame() {
       //   （このブロックは _isTrainingReal の中なので自動的に除かれる）。
       //   戦績・当日成績は Lv.1〜7 の箱しか無く、修行レベル(11/13/14/21)を
       //   入れられないので触らない。カレンダーのマークだけ付ける。
-      //   修行部屋には日付を選ぶ入口が無いため、埋まるのは今日の分だけ。
       if (soundType === 'win') {
-        // v162: 修行部屋には日付を選ぶ入口が無いので、必ず「今日」。
-        //   dailyChallengeDate（カレンダーで選んだ過去の日付）は見ない。
-        const dateToMark = getTodayStr();
+        // v163: カレンダーから「🪐 修行コースで挑戦」で入ってきたときは、
+        //   選んだ過去の日付を埋める。そうでなければ今日。
+        //   （v162 ではここを今日固定にしていたが、通路を作ったので戻した）
+        const dateToMark = (isDailySetup && dailyChallengeDate) ? dailyChallengeDate : getTodayStr();
         const dailyCompletion = (typeof registerDailyCompletion === 'function')
           ? registerDailyCompletion(dateToMark)
           : (markDailyComplete(dateToMark), null);
+        dailyChallengeDate = null;
         if (dailyCompletion) {
           const _mn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
           if (dailyCompletion.monthCompleted) {
@@ -564,7 +565,11 @@ function endGame() {
             _dailyCelebrateKind = 'month';
             _dailyCelebrateMonth = dailyCompletion.month;
           } else {
-            msg += `\n\n📅 Daily Challenge cleared! (${_mn[dailyCompletion.month-1]} ${dailyCompletion.progress.completed}/${dailyCompletion.progress.total})`;
+            // v163: 過去の日を埋めたときは日付を添える
+            const _dHead = (dateToMark === getTodayStr())
+              ? 'Daily Challenge cleared!'
+              : `${_mn[dailyCompletion.month-1]} ${Number(dateToMark.split('-')[2])} Daily cleared!`;
+            msg += `\n\n📅 ${_dHead} (${_mn[dailyCompletion.month-1]} ${dailyCompletion.progress.completed}/${dailyCompletion.progress.total})`;
             _dailyCelebrateKind = 'day';
           }
         }
@@ -603,7 +608,11 @@ function endGame() {
             _dailyCelebrateKind = 'month';
             _dailyCelebrateMonth = dailyCompletion.month;
           } else {
-            msg += `\n\n📅 Daily Challenge cleared! (${_mn[dailyCompletion.month-1]} ${dailyCompletion.progress.completed}/${dailyCompletion.progress.total})`;
+            // v163: 過去の日を埋めたときは日付を添える
+            const _dHead = (dateToMark === getTodayStr())
+              ? 'Daily Challenge cleared!'
+              : `${_mn[dailyCompletion.month-1]} ${Number(dateToMark.split('-')[2])} Daily cleared!`;
+            msg += `\n\n📅 ${_dHead} (${_mn[dailyCompletion.month-1]} ${dailyCompletion.progress.completed}/${dailyCompletion.progress.total})`;
             _dailyCelebrateKind = 'day';
           }
         }

@@ -384,6 +384,22 @@ function startDailyChallenge(dateStr) {
   showPage('game-setup');
 }
 
+// v163: デイリーの日付を持ったまま修行部屋へ移る。
+//   それまでカレンダーで日を選んでも修行部屋へ行く通路が無く、いったん
+//   メインへ戻ると日付だけが残って「古い日が埋まる」事故になっていた。
+//   埋まるのは「実戦でランクアップ」だけなので、最初から実戦を開く。
+function goTrainingFromDaily() {
+  if (typeof trainingMode !== 'undefined') trainingMode = 'real';
+  showPage('training');
+}
+
+// v163: 修行部屋を出るときはデイリーの日付も捨てる
+function leaveTrainingRoom() {
+  isDailySetup = false;
+  dailyChallengeDate = null;
+  showPage('main');
+}
+
 function showDailyHelp() {
   document.getElementById('daily-help-popup').style.display = 'flex';
 }

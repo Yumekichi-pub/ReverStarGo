@@ -74,6 +74,9 @@ function showPage(page) {
     const backBtn = document.getElementById('game-setup-back');
     const battleSection = document.getElementById('battle-mode-section');
     const promoSection = document.getElementById('promotion-section');
+    // v163: 「🪐 修行コースで挑戦」はデイリーのときだけ出す
+    const dailyTrainBtn = document.getElementById('daily-training-btn');
+    if (dailyTrainBtn) dailyTrainBtn.style.display = (isDailySetup && dailyChallengeDate) ? '' : 'none';
     if (isDailySetup && dailyChallengeDate) {
       const parts = dailyChallengeDate.split('-');
       const m = parseInt(parts[1]);
@@ -116,6 +119,18 @@ function showPage(page) {
   } else if (page === 'training') {
     // v156: 修行コース「大宇宙の修行部屋」
     if (trainingEl) trainingEl.style.display = 'flex';
+    // v163: デイリーの日付を持って入ってきたときだけ案内を出す
+    const dBanner = document.getElementById('training-daily-banner');
+    if (dBanner) {
+      if (isDailySetup && dailyChallengeDate) {
+        const dp = dailyChallengeDate.split('-');
+        dBanner.innerHTML = '📅 <b>' + parseInt(dp[1]) + '月' + parseInt(dp[2]) + '日</b>のデイリーに挑戦中'
+          + '<br><span style="font-size:0.85em;opacity:0.85;">「⚔️ 実戦でランクアップ」で勝つと、この日が埋まります。</span>';
+        dBanner.style.display = '';
+      } else {
+        dBanner.style.display = 'none';
+      }
+    }
     if (typeof applyTrainingUnlocks === 'function') applyTrainingUnlocks();
     // モードが決まっていれば詳細画面、未設定なら入口を出す
     if (typeof trainingMode !== 'undefined' && trainingMode) {

@@ -7,6 +7,46 @@ GitHub Pages で公開（`main` ブランチ＝本番）。Google Play: `com.yum
 
 ## ✅ 済んだこと
 
+### 2026-12-26 / v163 — 修行コースからも過去のデイリーを埋められるように
+
+v162 の直後、夢吉さんの要望。
+「カレンダーで過去の日を押したが、**そこから修行部屋へ行けなかった**ので
+いったんメインへ戻って修行部屋に入った」——これが v162 の事故の経路そのもの。
+通路が無いことが根本原因だったので、**正式な通路を作った**。
+
+```
+デイリーのカレンダー → 日付を選ぶ → ゲーム設定画面
+   └→ 新ボタン「🪐 修行コースで挑戦」→ 修行部屋（実戦モードで開く）
+        └→ 実戦で勝つ → その日が埋まる
+```
+
+| ファイル | 追加・変更 |
+|---|---|
+| `index.html` | `#daily-training-btn`（ゲーム設定、デイリーのときだけ表示） |
+| `index.html` | `#training-daily-banner`（修行部屋の案内。`color:#f0e8d0` 必須※） |
+| `index.html` | 修行部屋の「メインへ戻る」→ `leaveTrainingRoom()` |
+| `js/daily.js` | `goTrainingFromDaily()` / `leaveTrainingRoom()` |
+| `js/navigation.js` | ボタンの出し分け、バナーの組み立て |
+| `js/undo.js` 修行ブロック | `(isDailySetup && dailyChallengeDate) ? … : getTodayStr()` に戻した |
+| `js/undo.js` 両ブロック | 過去の日を埋めたら「本日の」ではなく「12月20日の」と出す |
+
+> ※ 修行部屋は `dark-theme`。`.setup-section` だけだと**文字が黒いままで読めない**。
+> 暗い背景用の文字色は `.training-mode-desc` と同じ **`#f0e8d0`**。
+
+`goTrainingFromDaily()` は `trainingMode = 'real'` を立ててから `showPage('training')`
+するので、モード選択を飛ばして実戦の詳細画面に直接入る（埋まるのは実戦だけなので）。
+
+**修行部屋の出口は `leaveTrainingRoom()` だけ**（詳細画面 →
+`backToTrainingEntry()` → モード選択 → 「メインへ戻る」）。ここで日付を捨てる。
+
+検証：日英それぞれ10項目（ボタンの出し分け・バナー・通路経由の実戦勝ち・
+師匠では埋まらない・通路を通らない場合は今日・v162 の事故の再発・通常ルート）。
+全20項目とも期待どおり、JSエラー0。
+
+> ⚠ テストは**シナリオごとに `isDailySetup` / `dailyChallengeDate` / `trainingMode`
+> を初期化すること。** `localStorage.clear()` だけでは前のシナリオの状態が残り、
+> 2026-12-26 にこれで誤検知が出た。
+
 ### 2026-12-26 / v162 — デイリーが「古い日付」を埋めてしまう不具合（修正）
 
 v161 を公開した直後、夢吉さんが実機で発見。修行コースの実戦で勝ったら

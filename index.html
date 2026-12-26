@@ -123,7 +123,7 @@
       </div>
     </div>
     <p id="xm-indicator" class="xm-indicator" style="display:none;" onclick="_xmActivate()">🌌 RSG-51</p>
-    <p class="app-version">RSG-v162</p>
+    <p class="app-version">RSG-v163</p>
   </div>
 
   <!-- ゲーム設定ページ（新規） -->
@@ -217,6 +217,8 @@
       <button class="promotion-start-btn" onclick="startPromotionExam()">⚔ 挑戦する</button>
     </div>
     <button id="start-game-btn" onclick="startGame()">ゲーム開始</button>
+    <!-- v163: デイリーの日付を持ったまま修行部屋へ行く入口（デイリーのときだけ出す） -->
+    <button class="nav-link-btn" id="daily-training-btn" style="display:none;" onclick="goTrainingFromDaily()">🪐 修行コースで挑戦</button>
     <button class="nav-link-btn" onclick="showPage('custom')">⚙ カスタム設定へ</button>
     <button class="nav-back-btn" id="game-setup-back" onclick="showPage('main')">メインへ戻る</button>
   </div>
@@ -224,6 +226,9 @@
   <!-- 修行コース「大宇宙の修行部屋」ページ (Premium-v3 新規 / v20 で 2 段構成に分割) -->
   <div id="setup-training" class="setup-page dark-theme" style="display:none;">
     <h1 class="page-title">🪐 大宇宙の修行部屋</h1>
+    <!-- v163: デイリーの日付を持って入ってきたときだけ出す案内 -->
+    <div id="training-daily-banner" class="setup-section"
+         style="display:none;color:#f0e8d0;text-align:center;line-height:1.6;"></div>
 
     <!-- Premium-v20 (v28 でアイコン追加): モード選択（入口）-->
     <div id="training-mode-select">
@@ -247,7 +252,8 @@
         </button>
         <p class="training-mode-desc">師匠の助けはなく「1手戻る」は1回まで。戦績がつき、ランクアップを目指せます。</p>
       </div>
-      <button class="nav-back-btn" onclick="showPage('main')">メインへ戻る</button>
+      <!-- v163: 出るときにデイリーの日付も捨てる -->
+      <button class="nav-back-btn" onclick="leaveTrainingRoom()">メインへ戻る</button>
     </div>
 
     <!-- Premium-v20: 詳細画面（モード選択後）-->
@@ -521,6 +527,7 @@
         <p>1ヶ月すべてクリアすると<strong>トロフィー</strong>を獲得できます。🏆</p>
         <p>CPUレベルなどの設定は、日付を選んだ後のゲーム設定画面で変更できます。</p>
         <p>修行コースの「⚔️ 実戦でランクアップ」で勝った日も、その日がクリアになります。</p>
+        <p>過去の日を修行コースで埋めたいときは、日付を選んだあとの<strong>「🪐 修行コースで挑戦」</strong>から入ってください。</p>
         <button class="daily-help-close-btn" onclick="hideDailyHelp()">閉じる</button>
       </div>
     </div>
