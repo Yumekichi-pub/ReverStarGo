@@ -111,6 +111,7 @@ function showTrainingModeHelp(mode) {
         '<li>&quot;Back to Training Room&quot; is always available, even during a game</li>' +
         '<li>Nothing is recorded here — this is purely a place to learn</li>' +
         '<li>Ranking up only happens in &quot;Rank Up for Real&quot; mode</li>' +
+        '<li>The Daily Challenge is not cleared here either — that happens in &quot;Rank Up for Real&quot;</li>' +
       '</ul>';
   } else {
     title.textContent = '⚔️ Rank Up for Real';
@@ -121,6 +122,7 @@ function showTrainingModeHelp(mode) {
         '<li>Solar System course: Mercury → Venus → … → Neptune (9 ranks)</li>' +
         '<li>Galaxy course: Sirius → Altair → … → Deneb (9 ranks)</li>' +
         '<li>Every win is recorded; meet the condition and you rank up</li>' +
+        '<li>A win also clears that day&#39;s Daily Challenge</li>' +
       '</ul>' +
       '<div class="help-section-title">🔒 Unlocking levels</div>' +
       '<ul>' +

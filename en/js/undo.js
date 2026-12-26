@@ -544,6 +544,30 @@ function endGame() {
           }
         }
       }
+      // v161: 実戦モードで勝ったら、その日のデイリーも埋める。
+      //   「師匠と修行」は何度でも待ったできるので対象外
+      //   （このブロックは _isTrainingReal の中なので自動的に除かれる）。
+      //   戦績・当日成績は Lv.1〜7 の箱しか無く、修行レベル(11/13/14/21)を
+      //   入れられないので触らない。カレンダーのマークだけ付ける。
+      //   修行部屋には日付を選ぶ入口が無いため、埋まるのは今日の分だけ。
+      if (soundType === 'win') {
+        const dateToMark = dailyChallengeDate || getTodayStr();
+        const dailyCompletion = (typeof registerDailyCompletion === 'function')
+          ? registerDailyCompletion(dateToMark)
+          : (markDailyComplete(dateToMark), null);
+        dailyChallengeDate = null;
+        if (dailyCompletion) {
+          const _mn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          if (dailyCompletion.monthCompleted) {
+            msg += `\n\n🏆 ${_mn[dailyCompletion.month-1]} Complete!\nAll ${dailyCompletion.progress.total} days cleared — Trophy unlocked!`;
+            _dailyCelebrateKind = 'month';
+            _dailyCelebrateMonth = dailyCompletion.month;
+          } else {
+            msg += `\n\n📅 Daily Challenge cleared! (${_mn[dailyCompletion.month-1]} ${dailyCompletion.progress.completed}/${dailyCompletion.progress.total})`;
+            _dailyCelebrateKind = 'day';
+          }
+        }
+      }
     }
     if (!tutorialMiniGame && !isTrainingMatch) {
       const record = loadBattleRecord();
