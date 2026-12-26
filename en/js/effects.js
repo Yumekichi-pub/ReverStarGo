@@ -89,6 +89,8 @@ function checkLevelUnlock(rankIdx) {
   // 注: prevRank は既に更新済みのため、lastRankUpPrev（更新前の値）と比較する
   let highestUnlock = 0;
   for (let lv = 2; lv <= 7; lv++) {
+    // v166:「Lv.5 まで開放」が ON なら Lv.5 まではもう開いているので祝わない
+    if (unlockTo5 && lv <= 5) continue;
     if (LEVEL_UNLOCK_RANK[lv] <= rankIdx && LEVEL_UNLOCK_RANK[lv] > lastRankUpPrev) {
       highestUnlock = lv;
     }

@@ -24,6 +24,7 @@ if (typeof _migrateTrainingExams === 'function') _migrateTrainingExams();
 // セットアップ画面が表示されるのでゲームは startGame() から開始
 loadSettings();
 promotionExam = loadPromotionExam(); // 昇格試験の復元
+dropOvertakenExam(); // v166: v165 で飛び級した人に残っている古い試験を片付ける
 updatePlayerNameDisplay();
 updateRankDisplay();
 updateDailyTileDate();

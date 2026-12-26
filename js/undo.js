@@ -671,6 +671,7 @@ function endGame() {
       }
       // ランクアップチェック
       const newRank = calculateRank();
+      dropOvertakenExam(); // v166: 飛び級で要らなくなった試験を片付ける
       if (newRank > prevRank || promotionPassed) {
         const rankToShow = Math.max(newRank, prevRank + 1);
         lastRankUpPrev = prevRank; // レベル解放判定のため更新前の値を保持

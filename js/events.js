@@ -386,7 +386,10 @@ function showPromoAnnounce(promo) {
   }
   const targetRank = RANKS[promo.targetRank];
   const matchLabel = getMatchLabel(promo.winsNeeded, promo.level);
-  document.getElementById('promo-announce-title').textContent = `🎉 ${promo.label}への挑戦権を獲得！`;
+  // v166:「Lv.5 まで開放」が ON なら Lv.2〜5 はもう開いているので、
+  //   「Lv.2 解放への挑戦権」ではなく「ストーンへの挑戦権」と出す
+  const goal = (unlockTo5 && promo.targetRank <= LEVEL_UNLOCK_RANK[5]) ? targetRank.name : promo.label;
+  document.getElementById('promo-announce-title').textContent = `🎉 ${goal}への挑戦権を獲得！`;
   document.getElementById('promo-announce-desc').textContent = `${targetRank.name} ランクアップマッチ（${matchLabel}）に挑戦できます！`;
   // 初回のランクアップマッチのみヘルプを自動展開（以降は？ボタンで確認可能）
   const helpSeen = localStorage.getItem('rankupHelpSeen');

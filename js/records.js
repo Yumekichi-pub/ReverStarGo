@@ -424,6 +424,13 @@ function clearPromotionExam() {
   try { localStorage.removeItem(PROMOTION_EXAM_KEY); } catch(e) {}
 }
 
+// v166: 受験中の試験を飛び級で追い越したら片付ける（例: ストーン戦の途中で Lv.5 に2勝）。
+//   残っていると promotionExam が立ったままになり、次の挑戦権の案内が出なくなる。
+function dropOvertakenExam() {
+  if (_xmOn || !promotionExam) return;
+  if (promotionExam.targetRank <= calculateRank()) clearPromotionExam();
+}
+
 // 昇格試験の受験資格チェック: 次に受けられる試験を返す（なければnull）
 function getAvailablePromotion() {
   const rank = calculateRank();
@@ -431,6 +438,11 @@ function getAvailablePromotion() {
   const examRanks = [3, 6, 9, 13, 18, 23, 24, 28, 29];
   for (const targetRank of examRanks) {
     if (hasPassedPromotion(targetRank)) continue; // 合格済み
+    // v166: 飛び級（カスタム設定「Lv.5 まで開放」）で追い越した試験は出さない。
+    //   これが無いとアメジストの人にストーン戦を案内してしまい、しかも
+    //   下の試験に全部受かるまでダイヤモンド戦が出てこない。
+    //   （開発者モードは、試験をリセットして下から順に試せるよう従来どおり）
+    if (!_xmOn && targetRank <= rank) continue;
     // 受験資格: 一つ手前のランクに到達している（_xmOn も同じ条件）
     if (rank >= targetRank - 1) return { targetRank, ...PROMOTION_EXAMS[targetRank] };
   }
