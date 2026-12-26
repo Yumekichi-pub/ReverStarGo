@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>棋譜表記法 | ReverStarGo</title>
+  <meta name="description" content="ReverStarGoの棋譜表記法。六角星盤37マスの名前のつけかたと、棋譜の読み方を解説。">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+    body{font-family:'Helvetica Neue',Arial,'Hiragino Sans','Hiragino Kaku Gothic ProN',Meiryo,sans-serif;background:#0a1f14;color:#e0d8c0;line-height:1.7;overflow-x:hidden;padding-top:56px}
+    a{color:#d4b860;text-decoration:none}a:hover{color:#f0d878}
+    .site-header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,31,20,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(192,168,88,0.2);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+    .site-header-logo{display:flex;align-items:center;gap:8px}.site-header-logo img{height:32px}
+    .site-nav{display:flex;gap:4px}.site-nav a{padding:6px 12px;border-radius:8px;font-size:0.82rem;font-weight:bold;color:rgba(224,216,192,0.75);transition:all 0.2s}.site-nav a:hover,.site-nav a.active{color:#d4b860;background:rgba(192,168,88,0.12)}
+    .hamburger{display:none;background:none;border:none;color:#d4b860;font-size:1.5rem;cursor:pointer;padding:4px}
+    .mobile-nav{display:none;position:fixed;top:56px;left:0;right:0;bottom:0;background:rgba(10,31,20,0.97);z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+    .mobile-nav.open{display:flex}.mobile-nav a{font-size:1.15rem;padding:12px 32px;border-radius:12px;color:#e0d8c0;font-weight:bold;transition:background 0.2s}.mobile-nav a:hover{background:rgba(192,168,88,0.15);color:#d4b860}
+    @media(max-width:768px){.site-nav{display:none}.hamburger{display:block}}
+    .lang-switch{font-size:0.78rem;color:rgba(224,216,192,0.5);padding:4px 10px;border:1px solid rgba(192,168,88,0.3);border-radius:6px;margin-left:8px}.lang-switch:hover{color:#d4b860;border-color:#d4b860}
+    .site-footer{background:#070f0a;text-align:center;padding:36px 20px;border-top:1px solid rgba(192,168,88,0.15)}
+    .site-footer-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-bottom:16px}.site-footer-nav a{font-size:0.85rem;color:rgba(224,216,192,0.6)}.site-footer-nav a:hover{color:#d4b860}
+    .site-footer-buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+    .btn{display:inline-block;padding:14px 36px;border-radius:12px;font-size:1.05rem;font-weight:bold;cursor:pointer;transition:all 0.25s;border:none;text-align:center}
+    .btn-primary{background:linear-gradient(135deg,#c09020,#a07818);color:#fff;box-shadow:0 4px 20px rgba(192,144,32,0.35)}.btn-primary:hover{background:linear-gradient(135deg,#d4a830,#b08820);transform:translateY(-2px);color:#fff}
+    .btn-outline{background:transparent;color:#d4b860;border:2px solid rgba(192,168,88,0.6)}.btn-outline:hover{background:rgba(192,168,88,0.15);border-color:#d4b860;color:#f0d878}
+    .site-footer-buttons .btn{padding:10px 24px;font-size:0.9rem}
+    .site-footer-copy{font-size:0.75rem;color:rgba(224,216,192,0.3)}
+    .page-hero{background:linear-gradient(180deg,#0d2818,#1a3a2a);text-align:center;padding:48px 20px 36px}
+    .page-hero h1{font-size:1.8rem;color:#d4b860;letter-spacing:0.08em;margin-bottom:8px}
+    .page-hero p{font-size:0.95rem;color:rgba(224,216,192,0.6)}
+    .content{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+    .content p{font-size:0.93rem;color:rgba(224,216,192,0.8);margin-bottom:12px}
+    h2.sec{font-size:1.15rem;color:#d4b860;margin:40px 0 12px;padding-bottom:7px;border-bottom:1px solid rgba(192,168,88,0.22)}
+    .board-panel{background:#e8dfc0;border:2px solid #b0a070;border-radius:14px;padding:14px 10px 16px;margin:8px 0 4px;box-shadow:0 4px 22px rgba(0,0,0,0.35)}
+    .board-panel svg{display:block;width:100%;max-width:100%;overflow:visible}
+    .legend{margin-top:14px;display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;font-size:0.8rem;color:#55503a}
+    .legend-item{display:flex;align-items:center;gap:6px}
+    .legend-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+    .board-note{margin-top:10px;font-size:0.88rem;color:#665830;text-align:center;letter-spacing:0.04em}
+    .zone-table{width:100%;border-collapse:collapse;margin:16px 0 8px;font-size:0.88rem}
+    .zone-table th,.zone-table td{border-bottom:1px solid rgba(192,168,88,0.18);padding:9px 8px;text-align:left;vertical-align:top}
+    .zone-table th{color:#d4b860;font-size:0.82rem;white-space:nowrap}
+    .zone-table td{color:rgba(224,216,192,0.8)}
+    .zone-table td:first-child{font-weight:bold;color:#f0d878;white-space:nowrap;font-family:'Courier New',monospace}
+    .read-list{list-style:none;margin:8px 0 4px}
+    .read-list li{font-size:0.9rem;color:rgba(224,216,192,0.8);padding:5px 0;line-height:1.8}
+    .read-list code{font-family:'Courier New',monospace;font-weight:bold;color:#f0d878;background:rgba(0,0,0,0.28);padding:2px 8px;border-radius:5px;margin-right:8px;display:inline-block}
+    pre.record{background:rgba(0,0,0,0.3);border:1px solid rgba(192,168,88,0.2);border-radius:10px;padding:16px;overflow-x:auto;font-family:'Courier New','Consolas',monospace;font-size:0.82rem;line-height:1.8;color:#cfe8d8;margin:14px 0}
+    .tip-box{background:rgba(192,168,88,0.08);border:1.5px solid rgba(192,168,88,0.25);border-radius:12px;padding:20px;margin:24px 0}
+    .tip-box h3{font-size:1rem;color:#d4b860;margin-bottom:8px}
+    .tip-box p{font-size:0.88rem;color:rgba(224,216,192,0.75);line-height:1.7;margin-bottom:6px}
+    @media(max-width:600px){.page-hero h1{font-size:1.4rem}.zone-table{font-size:0.82rem}.zone-table th,.zone-table td{padding:8px 5px}pre.record{font-size:0.72rem;padding:12px}}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" class="site-header-logo"><img src="logo.png" alt="ReverStarGo"></a>
+  <nav class="site-nav">
+    <a href="index.html">ホーム</a><a href="guide.html">遊び方</a><a href="rules.html">ルール</a><a href="features.html">機能紹介</a><a href="ranks.html">ランク</a><a href="report/">研究レポート</a><a href="faq.html">FAQ</a>
+    <a href="en/notation.html" class="lang-switch">EN</a>
+  </nav>
+  <button class="hamburger" onclick="document.getElementById('mobile-nav').classList.toggle('open');this.textContent=this.textContent==='☰'?'✕':'☰';" aria-label="メニュー">☰</button>
+</header>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">ホーム</a><a href="guide.html">遊び方</a><a href="rules.html">ルール</a><a href="features.html">機能紹介</a><a href="ranks.html">ランク</a><a href="report/">研究レポート</a><a href="faq.html">FAQ</a>
+  <a href="https://play.reverstargo.com" target="_blank">アプリ版で遊ぶ</a>
+  <a href="https://play.google.com/store/apps/details?id=com.yumekichi.reverstargo" target="_blank">Google Play で入手</a>
+  <a href="en/notation.html">English</a>
+</nav>
+
+<div class="page-hero">
+  <h1>&#128202; 棋譜表記法</h1>
+  <p>37マスすべてに名前がついています</p>
+</div>
+
+<div class="content">
+
+  <p>ReverStarGo の六角星盤は37マス。そのひとつひとつに名前がついていて、対局の記録（棋譜）はこの名前で書かれます。アプリの中でも同じ図を見ることができます。</p>
+
+  <div class="board-panel">
+    <svg id="notation-svg" viewBox="-255 -250 510 500"></svg>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#9b7fd0;"></div> CP（センター）</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#a8dbb8;"></div> A（内輪）</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#5cad78;"></div> B（外輪）</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2d7a4a;"></div> C（腕ベース）</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1a5030;"></div> D（腕先端）</div>
+    </div>
+    <div class="board-note">X = 10　　J = 11　　Q = 12</div>
+  </div>
+
+  <h2 class="sec">名前のしくみ</h2>
+
+  <p>中心から外へ向かって <strong>CP → A → B → C → D</strong> の5層に分かれています。うしろにつく数字は<strong>時計の文字盤</strong>で、12時の方向から時計回りに位置を表します。</p>
+
+  <table class="zone-table">
+    <tr><th>記号</th><th>場所</th><th>マス数</th><th>つく数字</th></tr>
+    <tr><td>CP</td><td>中心（コアポイント）</td><td>1</td><td>—</td></tr>
+    <tr><td>A</td><td>内輪</td><td>6</td><td>1・3・5・7・9・J</td></tr>
+    <tr><td>B</td><td>外輪</td><td>12</td><td>1〜9・X・J・Q</td></tr>
+    <tr><td>C</td><td>腕のつけ根</td><td>12</td><td>1〜9・X・J・Q</td></tr>
+    <tr><td>D</td><td>星の先端</td><td>6</td><td>Q・2・4・6・8・X</td></tr>
+  </table>
+
+  <p>10・11・12 はそのまま書くと2桁になってしまうので、<strong>X（10）・J（11）・Q（12）</strong> と1文字で表します。これで、どのマスも必ず2文字になります。</p>
+
+  <h2 class="sec">棋譜の読み方</h2>
+
+  <ul class="read-list">
+    <li><code>&#9679;B1[W] +1</code>黒がB1に置き、CPを白でコール、1個取った</li>
+    <li><code>&#9675;C4[B]</code>白がC4に置き、CPを黒でコール</li>
+    <li><code>&#9679;A3 +2</code>黒がA3に置き、2個囲み取り</li>
+    <li><code>&#9675;B7</code>白がB7に置いた（コール・取りなし）</li>
+    <li><code>&#9679;--</code>黒がパス</li>
+  </ul>
+
+  <div class="tip-box">
+    <h3>&#128161; 記号の意味</h3>
+    <p><strong>&#9679;</strong> = 黒　　<strong>&#9675;</strong> = 白　　<strong>+N</strong> = N個囲み取り</p>
+    <p><strong>[B]</strong> = CPを黒でコール　　<strong>[W]</strong> = CPを白でコール</p>
+    <p>※ CPを経由して石を挟む手の場合、CPの色（コール）が自動的に記録されます。CPを経由しない手には表示されません。</p>
+  </div>
+
+  <h2 class="sec">棋譜の例</h2>
+
+  <pre class="record">【ReverStarGo 棋譜】
+日付: 2026-12-26
+夢吉（黒） vs CPU 強敵
+結果: 黒21 - 白15（勝利）
+手数: 36手（パス2回含む）
+────────────────
+ 1.&#9679;A1          2.&#9675;B5    +2
+ 3.&#9679;CP[B]       4.&#9675;D2
+ 5.&#9679;A3          6.&#9675;B7
+ 7.&#9679;C4    +1    8.&#9675;AJ
+ 9.&#9679;B1[W] +1   10.&#9675;C9
+11.&#9679;DQ         12.&#9675;--
+13.&#9679;BX    +3   14.&#9675;C6
+（以下省略）</pre>
+
+  <p>左の列が黒、右の列が白です。アプリで棋譜を開いて「コピー」を押すと、この形式のテキストがそのまま手に入ります。メールやメモ帳に貼りつけて残しておけます。</p>
+
+  <h2 class="sec">アプリでも見られます</h2>
+
+  <p>この図はアプリの中にも入っています。<strong>「棋譜」→ タイトル横の「？」→「&#128202; 棋譜の表記法（マスのラベル）を見る」</strong>で開けます。棋譜は最大30件まで保存でき、一手ずつ再生して見かえすこともできます。</p>
+
+  <div style="text-align:center;margin-top:36px;">
+    <a href="https://play.reverstargo.com" target="_blank" class="btn btn-primary">アプリ版で遊ぶ</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <nav class="site-footer-nav">
+    <a href="index.html">ホーム</a><a href="guide.html">遊び方</a><a href="rules.html">ルール</a><a href="features.html">機能紹介</a><a href="ranks.html">ランク</a><a href="notation.html">棋譜表記法</a><a href="report/">研究レポート</a><a href="faq.html">FAQ</a>
+    <a href="en/notation.html">English</a>
+  </nav>
+  <div class="site-footer-buttons">
+    <a href="https://play.reverstargo.com" target="_blank" class="btn btn-primary">アプリ版で遊ぶ</a>
+    <a href="https://play.google.com/store/apps/details?id=com.yumekichi.reverstargo" target="_blank" class="btn btn-outline">Google Play で入手</a>
+    <a href="https://forms.gle/tNdF9em345JM5Ahw5" target="_blank" class="btn btn-outline">フィードバック</a>
+  </div>
+  <p class="site-footer-copy">&copy; 2026 ReverStarGo. All rights reserved.</p>
+</footer>
+
+<script>
+// アプリ本体 js/config.js の ALL_CELLS / CELL_LABELS と同じ内容
+const HEX_SIZE = 27;
+const SQRT3 = Math.sqrt(3);
+
+const ALL_CELLS = [
+  [0,0,0],
+  [1,-1,0],[1,0,-1],[0,1,-1],[-1,1,0],[-1,0,1],[0,-1,1],
+  [2,-2,0],[2,-1,-1],[2,0,-2],[1,1,-2],[0,2,-2],[-1,2,-1],
+  [-2,2,0],[-2,1,1],[-2,0,2],[-1,-1,2],[0,-2,2],[1,-2,1],
+  [3,-1,-2],[3,-2,-1],[4,-2,-2],
+  [-3,1,2],[-3,2,1],[-4,2,2],
+  [-1,3,-2],[-2,3,-1],[-2,4,-2],
+  [1,-3,2],[2,-3,1],[2,-4,2],
+  [-1,-2,3],[-2,-1,3],[-2,-2,4],
+  [1,2,-3],[2,1,-3],[2,2,-4]
+];
+
+const CELL_LABELS = {
+  '0,0,0': 'CP',
+  '1,-1,0': 'A1', '1,0,-1': 'A3', '0,1,-1': 'A5',
+  '-1,1,0': 'A7', '-1,0,1': 'A9', '0,-1,1': 'AJ',
+  '1,-2,1': 'BQ', '2,-2,0': 'B1', '2,-1,-1': 'B2', '2,0,-2': 'B3',
+  '1,1,-2': 'B4', '0,2,-2': 'B5', '-1,2,-1': 'B6', '-2,2,0': 'B7',
+  '-2,1,1': 'B8', '-2,0,2': 'B9', '-1,-1,2': 'BX', '0,-2,2': 'BJ',
+  '1,-3,2': 'CQ', '2,-3,1': 'C1',
+  '3,-2,-1': 'C2', '3,-1,-2': 'C3',
+  '2,1,-3': 'C4', '1,2,-3': 'C5',
+  '-1,3,-2': 'C6', '-2,3,-1': 'C7',
+  '-3,2,1': 'C8', '-3,1,2': 'C9',
+  '-2,-1,3': 'CX', '-1,-2,3': 'CJ',
+  '2,-4,2': 'DQ', '4,-2,-2': 'D2', '2,2,-4': 'D4',
+  '-2,4,-2': 'D6', '-4,2,2': 'D8', '-2,-2,4': 'DX'
+};
+
+// 内側を薄く、外側を濃く
+const ZONE_COLORS = {
+  cp: { fill: '#9b7fd0', stroke: '#7a5fb0', text: '#fff' },
+  a:  { fill: '#a8dbb8', stroke: '#80b890', text: '#1a4028' },
+  b:  { fill: '#5cad78', stroke: '#408a58', text: '#fff' },
+  c:  { fill: '#2d7a4a', stroke: '#1a5a35', text: '#e8ffe8' },
+  d:  { fill: '#1a5030', stroke: '#0e3820', text: '#c0ffd0' }
+};
+
+const NS = 'http://www.w3.org/2000/svg';
+
+function cellToPixel(q, r) {
+  return [HEX_SIZE * (SQRT3 * q + SQRT3 / 2 * r), HEX_SIZE * (3 / 2 * r)];
+}
+
+function hexPoints(cx, cy) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = Math.PI / 6 + i * Math.PI / 3;
+    pts.push(`${cx + HEX_SIZE * Math.cos(angle)},${cy + HEX_SIZE * Math.sin(angle)}`);
+  }
+  return pts.join(' ');
+}
+
+function getZone(label) {
+  if (label === 'CP') return 'cp';
+  return label[0].toLowerCase();
+}
+
+// 星型アウトライン（正三角形2つ重ね）
+function drawStarOutline(svg) {
+  const R = HEX_SIZE * 8.0;
+  const innerR = R / Math.sqrt(3);
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const aTip = -Math.PI / 2 + i * Math.PI / 3;
+    const aIn  = aTip + Math.PI / 6;
+    pts.push(`${R * Math.cos(aTip)},${R * Math.sin(aTip)}`);
+    pts.push(`${innerR * Math.cos(aIn)},${innerR * Math.sin(aIn)}`);
+  }
+  const star = document.createElementNS(NS, 'polygon');
+  star.setAttribute('points', pts.join(' '));
+  star.setAttribute('fill', '#e8dfc0');
+  star.setAttribute('stroke', '#082810');
+  star.setAttribute('stroke-width', '3');
+  svg.appendChild(star);
+}
+
+// 時計ラベル（X, J, Q表記）
+function drawClockLabels(svg) {
+  const labels = ['Q', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'X', 'J'];
+  for (let h = 0; h < 12; h++) {
+    const isTip = (h % 2 === 0);
+    const angle = -Math.PI / 2 + h * Math.PI / 6;
+    const r = isTip ? HEX_SIZE * 8.6 : HEX_SIZE * 5.4;
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', r * Math.cos(angle));
+    t.setAttribute('y', r * Math.sin(angle));
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('dominant-baseline', 'middle');
+    t.setAttribute('font-size', '13');
+    t.setAttribute('font-weight', 'bold');
+    t.setAttribute('fill', '#a09060');
+    t.setAttribute('font-family', 'Arial, sans-serif');
+    t.textContent = labels[h];
+    svg.appendChild(t);
+  }
+}
+
+(function drawNotationMap() {
+  const svg = document.getElementById('notation-svg');
+  drawStarOutline(svg);
+  drawClockLabels(svg);
+
+  for (const [q, r, s] of ALL_CELLS) {
+    const [cx, cy] = cellToPixel(q, r);
+    const label = CELL_LABELS[`${q},${r},${s}`] || '?';
+    const colors = ZONE_COLORS[getZone(label)];
+
+    const poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('points', hexPoints(cx, cy));
+    poly.setAttribute('fill', colors.fill);
+    poly.setAttribute('stroke', colors.stroke);
+    poly.setAttribute('stroke-width', '1.5');
+    svg.appendChild(poly);
+
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', cx);
+    text.setAttribute('y', cy + 1);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('font-size', label === 'CP' ? '16' : '15');
+    text.setAttribute('font-weight', 'bold');
+    text.setAttribute('fill', colors.text);
+    text.setAttribute('font-family', "'Segoe UI', Arial, sans-serif");
+    if (label === 'CP') text.setAttribute('letter-spacing', '2');
+    text.textContent = label;
+    svg.appendChild(text);
+  }
+})();
+</script>
+</body>
+</html>
