@@ -160,12 +160,25 @@ function inspectTransferData(data) {
   return { ok: true, data: out };
 }
 
+// v168: 上の3つのレベルは、そのレベルで20勝するまでランクアップマッチを受けられない
+//   （calculateRank のランク18・23・28。FINAL は v150 まで50勝だった）。
+//   Lv.1〜4 は入れない。v165 の「Lv.5 まで開放」では、勝ち数が少なくても受けられたので、
+//   入れると正直な人を断ってしまう。
+// ⚠ calculateRank の勝ち数を減らすときは、ここも同じだけ減らすこと。
+const WINS_BEFORE_EXAM = { 5: 20, 6: 20, 7: 20 };
+
 /**
  * ランクアップマッチに受かっているなら、少なくともその分は勝っているはず。
  * 1試合勝つごとに戦績にも1勝が付くので、ふつうに遊んでいて足りなくなることはない。
- * レベルごとには比べない（v149 より前は、別のレベルの勝ちも試験に数えられていた）。
+ * 合計だけを比べる（v149 より前は、別のレベルの勝ちも試験に数えられていた）。
+ * そのうえで、Lv.5・MAX・FINAL は「受験できるだけの勝ち数」があったかも見る（v168）。
  */
 function _winsBackUpPasses(rec) {
+  const battle = rec['reverstargo-battle-record'] || {}, promos = rec['reverstargo-promotions'] || {};
+  for (const id of Object.keys(PROMOTION_EXAMS)) {
+    const lv = PROMOTION_EXAMS[id].level;
+    if (promos[id] && ((battle[lv] || {}).win || 0) < (WINS_BEFORE_EXAM[lv] || 0)) return false;
+  }
   const wins = (table) => Object.values(table || {}).reduce((n, r) => n + (r.win || 0), 0);
   const need = (passed, exams) => Object.keys(exams)
     .reduce((n, id) => n + (passed && passed[id] ? exams[id].winsNeeded : 0), 0);

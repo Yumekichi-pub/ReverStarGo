@@ -176,6 +176,8 @@ function calculateRank() {
   // 昇格試験合格チェック
   const passed = (r) => hasPassedPromotion(r);
 
+  // ⚠ Lv.5・MAX・FINAL の「累計20勝」を減らすときは、transfer.js の WINS_BEFORE_EXAM も減らすこと
+  //   （減らさないと、正直な人の引き継ぎコードを断ってしまう）
   // Check from highest rank down
   // 30. ゼウス - 21番勝負で勝ち越し
   if (passed(29)) return 29;
