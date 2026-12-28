@@ -583,8 +583,7 @@ function saveTrainingRecord(record) {
    体系が別（19.x / 25.x）なので、混ざらないよう別の一組として持つ。
 
    ※ v145.2 までは、この 4 つも「ふつうの対局の勝ち数」で上がって
-     いた（表示と実装が食い違っていた）。ザラメさんが「7番勝負が
-     出てこなかった」と気づかれたのがこの食い違い。
+     いた（表示と実装が食い違っていた）。モニターの方の指摘で見つかった。
    ============================================================ */
 const TRAINING_PROMOTION_KEY = 'reverstargo-training-promotions';
 const TRAINING_EXAM_KEY      = 'reverstargo-training-exam';
