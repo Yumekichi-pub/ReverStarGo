@@ -40,7 +40,7 @@ async function onCellClick(q, r, s) {
   // Premium-v13: CPコール待ち中（gp-modal表示中）は盤面クリック無効化
   // バグ修正: pendingMove が残ったままセルクリックすると別の場所に石が
   // 置けてしまい、事実上「待った」になっていた問題への対策。
-  // 公開版 v75 を Premium に取り込み（西口さんの高校生のお孫さんが発見）。
+  // 公開版 v75 を Premium に取り込み。
   if (pendingMove !== null) return;
   if (isTutorial) { handleTutorialClick(q, r, s); return; }
   if (isCpuTurn()) return;

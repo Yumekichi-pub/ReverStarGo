@@ -72,7 +72,7 @@ function _rsgUnpack(raw) {
 // v81: 移行済みフラグ（難読化キー）。
 //   「署名なし旧データの受け入れ（移行）は初回1回だけ」を保証するため。
 //   初回起動で既存テスターのデータを署名付きに変換 → フラグを立てる。
-//   以降に署名なしデータが現れたら＝孫さんが直接書き込んだ＝改ざんとみなしリセット。
+//   以降に署名なしデータが現れたら＝直接書き込まれた＝改ざんとみなしリセット。
 const _RSG_INIT_KEY = '_rsg_v';
 function _rsgMigrated() {
   const u = _rsgUnpack(localStorage.getItem(_RSG_INIT_KEY));
