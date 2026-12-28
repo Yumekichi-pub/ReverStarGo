@@ -950,7 +950,7 @@ function updateTodayRecordDisplay() {
   const rate = Math.round(r.win / total * 100);
   const lvLabel = cpuLevel >= 6 ? LEVEL_NAMES[cpuLevel-1] : `Lv.${cpuLevel}`;
   el.style.display = 'block';
-  el.innerHTML = `<div class="today-title">📊 本日の成績（${lvLabel}）</div><div class="today-stats">${r.win}勝 ${r.lose}敗 ${r.draw}分（${total}戦・勝率${rate}%）</div>`;
+  el.innerHTML = `<div class="today-title">📊 本日の成績（${lvLabel}）</div><div class="today-stats">${escHtml(r.win)}勝 ${escHtml(r.lose)}敗 ${escHtml(r.draw)}分（${escHtml(total)}戦・勝率${rate}%）</div>`;
 }
 
 function updateBattleRecordDisplay() {
@@ -963,7 +963,7 @@ function updateBattleRecordDisplay() {
     const rate = total === 0 ? '-' : Math.round(r.win / total * 100) + '%';
     const tr = document.createElement('tr');
     const lvLabel = lv >= 6 ? LEVEL_NAMES[lv-1] : `Lv.${lv} ${LEVEL_NAMES[lv-1]}`;
-    tr.innerHTML = `<td>${lvLabel}</td><td>${r.win}</td><td>${r.lose}</td><td>${r.draw}</td><td>${rate}</td>`;
+    tr.innerHTML = `<td>${lvLabel}</td><td>${escHtml(r.win)}</td><td>${escHtml(r.lose)}</td><td>${escHtml(r.draw)}</td><td>${rate}</td>`;
     tbody.appendChild(tr);
   }
 }

@@ -261,19 +261,19 @@ function showTpRecords() {
       }
       const rows = list.slice().reverse().map((m, i) => {
         const no = list.length - i;
-        const dd = m.d.slice(5).replace('-', '/');
+        const dd = _tpEsc(m.d.slice(5).replace('-', '/'));
         let aCell, bCell, res;
         if (m.t === 'rm') {
           // リバースマッチ: 2局合計。両者が黒白両方を担当するので RM マークで表示
-          const aScore = (m.a === nA) ? m.as : m.bs;
-          const bScore = (m.a === nA) ? m.bs : m.as;
+          const aScore = _tpEsc((m.a === nA) ? m.as : m.bs);
+          const bScore = _tpEsc((m.a === nA) ? m.bs : m.as);
           aCell = `<span class="tp-rm-mark">RM</span>${aScore}`;
           bCell = `<span class="tp-rm-mark">RM</span>${bScore}`;
           res = m.r === 'd' ? '引き分け' : `${_tpEsc(m.r === 'a' ? m.a : m.b)}の勝ち`;
         } else {
           const aIsBlack = (m.b === nA);
-          aCell = aIsBlack ? `●${m.bs}` : `○${m.ws}`;
-          bCell = aIsBlack ? `○${m.ws}` : `●${m.bs}`;
+          aCell = aIsBlack ? `●${_tpEsc(m.bs)}` : `○${_tpEsc(m.ws)}`;
+          bCell = aIsBlack ? `○${_tpEsc(m.ws)}` : `●${_tpEsc(m.bs)}`;
           res = m.r === 'd' ? '引き分け' : `${_tpEsc(m.r === 'b' ? m.b : m.w)}の勝ち`;
         }
         return `<tr><td>${no}</td><td>${dd}</td><td>${aCell}</td><td>${bCell}</td><td>${res}</td></tr>`;

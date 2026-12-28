@@ -225,7 +225,7 @@ function renderTrainingAccount() {
   };
 
   let html = '';
-  html += `<div class="training-account-name">${name}</div>`;
+  html += `<div class="training-account-name">${escHtml(name)}</div>`;
   if (sunCurrent) html += rankLine(sunCurrent);
   if (galaxyOpen) {
     if (galaxyCurrent) {
@@ -587,7 +587,7 @@ function showTrainingRecords() {
     return `<tr>` +
            `<td style="white-space:nowrap;">${course}</td>` +
            `<td style="white-space:nowrap;">${lvLabel}</td>` +
-           `<td>${r.win}</td><td>${r.lose}</td><td>${r.draw}</td><td>${rate}</td>` +
+           `<td>${escHtml(r.win)}</td><td>${escHtml(r.lose)}</td><td>${escHtml(r.draw)}</td><td>${rate}</td>` +
            `</tr>`;
   };
 

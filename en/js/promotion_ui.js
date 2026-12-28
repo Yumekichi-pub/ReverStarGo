@@ -87,7 +87,7 @@ function updatePromotionGameStatus() {
     statusEl.style.display = '';
     statusEl.innerHTML =
       `⚔ Training Rank-Up Match ${target ? target.rank + ' ' + target.name : ''} (RM Best of 7)<br>` +
-      `Game ${tMatchNum} ${tColor} (${trainingExam.wins}W ${trainingExam.losses}L)`;
+      `Game ${escHtml(tMatchNum)} ${tColor} (${escHtml(trainingExam.wins)}W ${escHtml(trainingExam.losses)}L)`;
     return;
   }
   if (!promotionExam || !examGameActive) {   // v149: 息抜きの対局では帯を出さない
@@ -99,7 +99,7 @@ function updatePromotionGameStatus() {
   const matchLabel = getMatchLabel(promotionExam.winsNeeded, promotionExam.level);
   statusEl.style.display = '';
   const colorMark = humanColor === 'black' ? '●Black' : '○White';
-  statusEl.innerHTML = `⚔ Rank-Up Match ${rankIcon(promotionExam.targetRank, 18)}${targetRank.name} (${matchLabel})<br>Game ${matchNum} ${colorMark} (${promotionExam.wins}W ${promotionExam.losses}L)`;
+  statusEl.innerHTML = `⚔ Rank-Up Match ${rankIcon(promotionExam.targetRank, 18)}${targetRank.name} (${matchLabel})<br>Game ${escHtml(matchNum)} ${colorMark} (${escHtml(promotionExam.wins)}W ${escHtml(promotionExam.losses)}L)`;
 }
 
 document.getElementById('play-again-btn').addEventListener('click', () => {

@@ -372,13 +372,12 @@ function renderKifuList() {
     const dateStr = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 
     let resultText, resultClass, matchLabel;
-    const _esc = (s) => (typeof _tpEsc === 'function' ? _tpEsc(s) : s);
     if (game.battleMode === 'two') {
       // Premium-v108: 名前つき対局は「⚔ やまと vs クッキー  やまとの勝ち」形式
       if (game.tpB && game.tpW) {
         resultText = game.result === 'draw' ? '引き分け'
-          : (game.result === 'black-win' ? `${_esc(game.tpB)}の勝ち` : `${_esc(game.tpW)}の勝ち`);
-        matchLabel = `⚔ ${_esc(game.tpB)} vs ${_esc(game.tpW)}`;
+          : (game.result === 'black-win' ? `${escHtml(game.tpB)}の勝ち` : `${escHtml(game.tpW)}の勝ち`);
+        matchLabel = `⚔ ${escHtml(game.tpB)} vs ${escHtml(game.tpW)}`;
       } else {
         resultText = game.result === 'draw' ? '引き分け' : (game.result === 'black-win' ? '黒の勝ち' : '白の勝ち');
         matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs 2人対戦`;
@@ -387,15 +386,15 @@ function renderKifuList() {
     } else {
       resultText = game.result === 'win' ? '勝利' : game.result === 'lose' ? '敗北' : '引き分け';
       resultClass = game.result === 'win' ? 'kifu-win' : game.result === 'lose' ? 'kifu-lose' : 'kifu-draw';
-      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${getKifuOpponentLabel(game.cpuLevel)}`;
+      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${escHtml(getKifuOpponentLabel(game.cpuLevel))}`;
     }
 
     html += `<div class="kifu-item">`;
     html += `<div class="kifu-item-info" onclick="startReplay(${idx})">`;
     html += `<span class="kifu-item-date">${dateStr}</span>`;
     html += `<span class="kifu-item-result ${resultClass}">${matchLabel}  ${resultText}</span>`;
-    html += `<span class="kifu-item-detail">黒${game.bTotal} - 白${game.wTotal}（${game.moveCount}手）</span>`;
-    if (game.memo) html += `<span class="kifu-item-memo">📝 ${game.memo}</span>`;
+    html += `<span class="kifu-item-detail">黒${escHtml(game.bTotal)} - 白${escHtml(game.wTotal)}（${escHtml(game.moveCount)}手）</span>`;
+    if (game.memo) html += `<span class="kifu-item-memo">📝 ${escHtml(game.memo)}</span>`;
     html += `</div>`;
     html += `<div class="kifu-item-buttons">`;
     html += `<button class="kifu-notation-btn" onclick="event.stopPropagation(); showSavedNotation(${idx})">棋譜</button>`;

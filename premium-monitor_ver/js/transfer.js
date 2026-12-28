@@ -11,6 +11,9 @@
      別物として扱われるので、放っておくと記録は引き継がれない。
      ブラウザは別アドレスの保存領域を直接読ませてくれないため、
      「書き出して貼り付ける」以外に確実な方法がない。
+     ※ v167 で確かめたところ、上の2つの保存領域は、同じブラウザなら共通だった
+       （分かれるのは play.reverstargo.com の部分まで。その下のフォルダでは分かれない）。
+       コードが必要なのは、端末やブラウザを変えるとき。
 
    方式：
      旧版で「引き継ぎコードを作る」→ 文字列をコピー
@@ -21,36 +24,47 @@
      どちらの記録を残すかは本人に選んでもらうのが確実。
    ============================================================ */
 
-// 運ぶキーの一覧。公開版にしか無いもの・プレミアムにしか無いものを
-// 両方並べてある。無いキーは黙って飛ばすので、どちらの版でも動く。
-const TRANSFER_KEYS = [
+// 運ぶ記録の一覧と、取り込む前の点検のしかた（点検は v167 で追加）。
+// 公開版にしか無いもの・プレミアムにしか無いものを両方並べてある。
+// 無いキーは黙って飛ばすので、どちらの版でも動く。
+//
+//   signed : 署名付きの記録。署名が合い、中身の形も正しいときだけ通す
+//            （dropUnsigned は、v81 で署名を付ける前の古い形のまま残っていることが
+//              ある記録。アプリ自身も使わないので、断らずに置いていくだけにする）
+//   clean  : 署名の無い記録。決まった形のものだけを残して作り直す（null なら運ばない）
+//
+// ⚠ キーを足すときは、点検のしかたも必ず書くこと。引き継ぎコードは誰でも作れるので、
+//   点検しない値を通すと、仕込まれたプログラムが画面で動いてしまう。
+// ⚠ 並び順も大事。試験の途中（-exam）は通算（-career）と見比べるので、通算より後に置く。
+const TRANSFER_RULES = {
   // 戦績・ランク
-  'reverstargo-battle-record',
-  'reverstargo-daily-battle',
-  'reverstargo-promotions',
-  'reverstargo-promotion-career',
-  'reverstargo-promotion-exam',
+  'reverstargo-battle-record':    { signed: _isCountTable },
+  'reverstargo-daily-battle':     { signed: (o) => _isDay(o.date) && _isCountTable(o.record), dropUnsigned: true },
+  'reverstargo-promotions':       { signed: _isBox },
+  'reverstargo-promotion-career': { signed: _isCountTable, dropUnsigned: true },
+  'reverstargo-promotion-exam':   { clean: _cleanJson(_fixPromotionExam) },
   // デイリーチャレンジ
-  'reverstargo-daily',
+  'reverstargo-daily':            { clean: _cleanJson(_fixDaily) },
   // 棋譜
-  'reverstargo-kifu',
+  'reverstargo-kifu':             { clean: _cleanJson(_fixKifu) },
   // 設定・プレイヤー名
-  'reverstargo-settings',
-  'rsg-clock',
+  'reverstargo-settings':         { clean: _cleanJson(_fixSettings) },
+  'rsg-clock':                    { clean: (raw) => Object.keys(CLOCK_PRESETS).includes(raw) ? raw : null },
   // 2人対戦の成績
-  'rsg2pRecords',
+  'rsg2pRecords':                 { signed: _isTpRecords },
   // 既読フラグ（説明モーダルを再表示させない）
-  'rsg_rm_intro_seen',
-  'rsg_rm_promo_intro_seen',
-  // 修行コース（プレミアム側のみ存在）
-  'rsg-train-sun',
-  'rsg-train-galaxy',
-  'reverstargo-training-record',
-  'reverstargo-training-promotions',
-  'reverstargo-training-exam',
-  'reverstargo-training-exam-career',
-  'reverstargo-training-exam-migrated',
-];
+  'rsg_rm_intro_seen':            { clean: _cleanWord },
+  'rsg_rm_promo_intro_seen':      { clean: _cleanWord },
+  // 修行コース
+  'rsg-train-sun':                       { clean: _cleanWord },
+  'rsg-train-galaxy':                    { clean: _cleanWord },
+  'reverstargo-training-record':         { signed: _isCountTable },
+  'reverstargo-training-promotions':     { signed: _isBox },
+  'reverstargo-training-exam-career':    { signed: _isCountTable },
+  'reverstargo-training-exam':           { clean: _cleanJson(_fixTrainingExam) },
+  'reverstargo-training-exam-migrated':  { clean: _cleanWord },
+};
+const TRANSFER_KEYS = Object.keys(TRANSFER_RULES);
 
 // 運ばないもの（意図的に除外）
 //   rsg-ol-session            … オンライン対戦の途中状態。持ち込むと混乱する
@@ -82,7 +96,7 @@ function buildTransferCode() {
 }
 
 /**
- * 引き継ぎコードの中身を読み解く（書き込みはしない）。
+ * 引き継ぎコードの中身を読み解き、点検する（書き込みはしない）。
  * @param {string} code
  * @returns {{ok: boolean, reason?: string, at?: string, from?: string, data?: Object}}
  */
@@ -99,7 +113,166 @@ function parseTransferCode(code) {
   if (!obj || typeof obj !== 'object' || !obj.data || typeof obj.data !== 'object') {
     return { ok: false, reason: 'broken' };
   }
-  return { ok: true, at: obj.at, from: obj.from, data: obj.data };
+  const chk = inspectTransferData(obj.data);   // v167
+  if (!chk.ok) return chk;
+  return { ok: true, at: obj.at, from: obj.from, data: chk.data };
+}
+
+/* ---------- 取り込む前の点検（v167） ----------
+   引き継ぎコードは誰でも作れるし、書き換えられる。ほかの人が作ったコードを
+   貼り付けても困らないように、取り込む前に全部の記録を調べる。
+
+   断るのは次の2つだけ。それ以外のおかしな値は、捨てるか正しい形に直して通す。
+     altered  … 署名の付いた記録が、持ち出したときと変わっている
+     mismatch … ランクアップマッチの合格に、勝ち数が足りていない
+
+   v166 までは、署名の合わない記録だけを黙って0に戻していた。そのため
+   「戦績は0勝なのにランク25」という、ちぐはぐな状態で取り込めてしまった。
+
+   ※ ブラウザで動くゲームなので、署名まで正しく作られたコードは見分けられない。
+   ------------------------------------------------ */
+
+/**
+ * コードの中身を点検する。
+ * @param {Object} data - コードに入っていた記録（キー → 保存文字列）
+ * @returns {{ok: boolean, reason?: string, data?: Object}} data は取り込んでよい形に整えたもの
+ */
+function inspectTransferData(data) {
+  const out = {};
+  const rec = {};   // 署名付きの記録の中身
+  for (const k of TRANSFER_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
+    const raw = data[k], rule = TRANSFER_RULES[k];
+    if (typeof raw !== 'string') return { ok: false, reason: 'altered' };
+    if (rule.signed) {
+      const obj = _rsgUnpack(raw);
+      if (rule.dropUnsigned && _isBox(obj) && obj.__legacy__) continue;
+      if (!_isBox(obj) || obj.__legacy__ || !rule.signed(obj)) return { ok: false, reason: 'altered' };
+      rec[k] = obj;
+      out[k] = raw;
+    } else {
+      const v = rule.clean(raw, rec);
+      if (v !== null) out[k] = v;
+    }
+  }
+  if (!Object.keys(out).length) return { ok: false, reason: 'broken' };
+  if (!_winsBackUpPasses(rec)) return { ok: false, reason: 'mismatch' };
+  return { ok: true, data: out };
+}
+
+/**
+ * ランクアップマッチに受かっているなら、少なくともその分は勝っているはず。
+ * 1試合勝つごとに戦績にも1勝が付くので、ふつうに遊んでいて足りなくなることはない。
+ * レベルごとには比べない（v149 より前は、別のレベルの勝ちも試験に数えられていた）。
+ */
+function _winsBackUpPasses(rec) {
+  const wins = (table) => Object.values(table || {}).reduce((n, r) => n + (r.win || 0), 0);
+  const need = (passed, exams) => Object.keys(exams)
+    .reduce((n, id) => n + (passed && passed[id] ? exams[id].winsNeeded : 0), 0);
+  return need(rec['reverstargo-promotions'], PROMOTION_EXAMS) <= wins(rec['reverstargo-battle-record'])
+      && need(rec['reverstargo-training-promotions'], TRAINING_EXAMS) <= wins(rec['reverstargo-training-record']);
+}
+
+// ---- 署名付きの記録：中身の形を調べる ----
+
+function _isBox(o) {
+  return !!o && typeof o === 'object' && !Array.isArray(o);
+}
+function _isDay(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+// 数えた回数か（0以上の整数）。古い記録には項目ごと無いこともあるので、空も通す
+function _isCount(n) {
+  return n == null || (Number.isInteger(n) && n >= 0);
+}
+// { '1': { win: 3, lose: 1, draw: 0 }, … } のように、中身が全部ただの回数か
+function _isCountTable(o) {
+  return _isBox(o) && Object.values(o).every(r => _isBox(r) && Object.values(r).every(_isCount));
+}
+function _isTpRecords(o) {
+  const isName = (s) => typeof s === 'string';
+  return Array.isArray(o.players) && o.players.every(isName)
+    && Array.isArray(o.matches) && o.matches.every(m => _isBox(m) && _isDay(m.d)
+      && (m.t === 'rm' ? [m.a, m.b] : [m.b, m.w]).every(isName)
+      && (m.t === 'rm' ? [m.as, m.bs] : [m.bs, m.ws]).every(_isCount));
+}
+
+// ---- 署名の無い記録：正しい形に作り直す ----
+
+// 'off' や '1' のような、決まった短い単語だけの記録
+function _cleanWord(raw) {
+  return /^[\w-]{1,20}$/.test(raw) ? raw : null;
+}
+// JSON の記録。読めなければ運ばない
+function _cleanJson(fix) {
+  return (raw, rec) => {
+    try {
+      const v = fix(JSON.parse(raw), rec);
+      return v ? JSON.stringify(v) : null;
+    } catch (e) { return null; }
+  };
+}
+function _fixDaily(o) {
+  const out = {};
+  for (const day of Object.keys(o)) {
+    if (_isDay(day) && o[day]) out[day] = true;
+  }
+  return out;
+}
+// 棋譜。手の一覧（moves）のほかは、どれも文字か数だけなので、それ以外は取り除く
+function _fixKifu(list) {
+  return list.filter(_isBox).map(g => {
+    const out = {};
+    for (const k of Object.keys(g)) {
+      if (k === 'moves') out.moves = Array.isArray(g.moves) ? g.moves.filter(_isBox) : [];
+      else if (g[k] === null || typeof g[k] !== 'object') out[k] = g[k];
+    }
+    return out;
+  });
+}
+// 設定。選択肢の決まっているものは、その中の値だけを通す（知らない値が混じると
+// loadSettings が途中で止まり、名前まで読まれなくなる）。
+// 表に無い項目も「はい・いいえ」「数」「短い単語」なら通すので、設定を増やしても運ばれる。
+function _fixSettings(o) {
+  if (!_isBox(o)) return null;
+  const choices = {
+    speed: [1, 2, 3], notation: [0, 1, 2],
+    cpuLevel: [1, 2, 3, 4, 5, 6, 7, 11, 13, 14, 21],   // 11 以降は修行コースの内部値
+    theme: Object.keys(THEMES), bg: Object.keys(BG_COLORS),
+  };
+  const out = {};
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (k === 'name') {
+      if (typeof v === 'string') out.name = v.slice(0, 20);
+    } else if (choices[k] ? choices[k].includes(v)
+        : typeof v === 'boolean' || Number.isInteger(v) || (typeof v === 'string' && _cleanWord(v))) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+// 受験中のランクアップマッチ。「何勝で合格か」はコードの値を使わず、アプリの決まりに合わせる。
+// 途中の勝ち数は通算成績にも同じだけ付くので、通算を超えていたら通算まで下げる。
+function _fixPromotionExam(o, rec) {
+  return _fixExam(o, PROMOTION_EXAMS, o.targetRank, rec['reverstargo-promotion-career'],
+    (def) => ({ targetRank: Number(o.targetRank), level: def.level }));
+}
+function _fixTrainingExam(o, rec) {
+  return _fixExam(o, TRAINING_EXAMS, o.examKey, rec['reverstargo-training-exam-career'],
+    (def) => ({ examKey: String(o.examKey), tLevel: def.tLevel }));
+}
+function _fixExam(o, exams, id, career, head) {
+  if (!Object.prototype.hasOwnProperty.call(exams, id)) return null;
+  const def = exams[id];
+  const total = ((career || {})[id] || {}).wins || 0;
+  const upTo = (n, max) => Number.isInteger(n) ? Math.max(0, Math.min(n, max)) : 0;
+  return Object.assign(head(def), {
+    wins: upTo(o.wins, Math.min(total, def.winsNeeded - 1)),
+    losses: upTo(o.losses, def.maxLosses - 1),
+    winsNeeded: def.winsNeeded,
+    maxLosses: def.maxLosses,
+  });
 }
 
 /* ---------- 中身の要約（確認画面用） ---------- */
@@ -242,7 +415,7 @@ function showTransferExport() {
   const code = buildTransferCode();
   const s = summarizeSave((k) => localStorage.getItem(k));
   document.getElementById('transfer-export-summary').innerHTML =
-    `<b>この端末の記録</b><br>${s.name} ／ ${s.rank}<br>棋譜 ${s.kifu}件 ／ デイリー ${s.daily}日`;
+    `<b>この端末の記録</b><br>${escHtml(s.name)} ／ ${s.rank}<br>棋譜 ${s.kifu}件 ／ デイリー ${s.daily}日`;
   document.getElementById('transfer-export-text').value = code;
   document.getElementById('transfer-copy-msg').textContent = '';
   document.getElementById('transfer-export-modal').style.display = 'flex';
@@ -290,6 +463,8 @@ function checkTransferCode() {
       empty:  'コードが入力されていません。',
       prefix: 'これは引き継ぎコードではないようです。RSG1: で始まる文字列を貼り付けてください。',
       broken: 'コードが途中で切れているか、壊れています。もう一度すべてコピーしてください。',
+      altered:  'コードの中身が、持ち出したときと変わっています。「📤 持ち出す」で作ったコードを、そのまま貼り付けてください。',
+      mismatch: 'ランクアップマッチの合格に、勝ち数が足りていません。このコードは取り込めません。',
     }[res.reason] || '読み取れませんでした。';
     msg.textContent = '⚠ ' + why;
     msg.className = 'transfer-msg warn';
@@ -302,8 +477,8 @@ function checkTransferCode() {
   const code = summarizeSave((k) => Object.prototype.hasOwnProperty.call(res.data, k) ? res.data[k] : null);
   msg.textContent = '';
   cmp.innerHTML =
-    `<b>いまの記録</b><br>${now.name} ／ ${now.rank}<br>棋譜 ${now.kifu}件 ／ デイリー ${now.daily}日` +
-    `<hr><b>コードの中身</b><br>${code.name} ／ ${code.rank}<br>棋譜 ${code.kifu}件 ／ デイリー ${code.daily}日` +
+    `<b>いまの記録</b><br>${escHtml(now.name)} ／ ${now.rank}<br>棋譜 ${now.kifu}件 ／ デイリー ${now.daily}日` +
+    `<hr><b>コードの中身</b><br>${escHtml(code.name)} ／ ${code.rank}<br>棋譜 ${code.kifu}件 ／ デイリー ${code.daily}日` +
     `<hr><span class="transfer-warn-line">いまの記録は消えて、コードの中身に置き換わります。</span>`;
   cmp.style.display = '';
   document.getElementById('transfer-check-btn').style.display = 'none';

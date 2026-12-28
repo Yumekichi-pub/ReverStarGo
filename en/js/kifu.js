@@ -372,13 +372,12 @@ function renderKifuList() {
     const dateStr = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 
     let resultText, resultClass, matchLabel;
-    const _esc = (s) => (typeof _tpEsc === 'function' ? _tpEsc(s) : s);
     if (game.battleMode === 'two') {
       // v101: named 2-player games show "⚔ Yamato vs Cookie  Yamato wins"
       if (game.tpB && game.tpW) {
         resultText = game.result === 'draw' ? 'Draw'
-          : (game.result === 'black-win' ? `${_esc(game.tpB)} wins` : `${_esc(game.tpW)} wins`);
-        matchLabel = `⚔ ${_esc(game.tpB)} vs ${_esc(game.tpW)}`;
+          : (game.result === 'black-win' ? `${escHtml(game.tpB)} wins` : `${escHtml(game.tpW)} wins`);
+        matchLabel = `⚔ ${escHtml(game.tpB)} vs ${escHtml(game.tpW)}`;
       } else {
         resultText = game.result === 'draw' ? 'Draw' : (game.result === 'black-win' ? 'Black wins' : 'White wins');
         matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs 2-Player`;
@@ -387,15 +386,15 @@ function renderKifuList() {
     } else {
       resultText = game.result === 'win' ? 'Win' : game.result === 'lose' ? 'Loss' : 'Draw';
       resultClass = game.result === 'win' ? 'kifu-win' : game.result === 'lose' ? 'kifu-lose' : 'kifu-draw';
-      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${getKifuOpponentLabel(game.cpuLevel)}`;
+      matchLabel = `${game.humanColor === 'black' ? '●' : '○'} vs ${escHtml(getKifuOpponentLabel(game.cpuLevel))}`;
     }
 
     html += `<div class="kifu-item">`;
     html += `<div class="kifu-item-info" onclick="startReplay(${idx})">`;
     html += `<span class="kifu-item-date">${dateStr}</span>`;
     html += `<span class="kifu-item-result ${resultClass}">${matchLabel}  ${resultText}</span>`;
-    html += `<span class="kifu-item-detail">Black ${game.bTotal} - White ${game.wTotal} (${game.moveCount} moves)</span>`;
-    if (game.memo) html += `<span class="kifu-item-memo">📝 ${game.memo}</span>`;
+    html += `<span class="kifu-item-detail">Black ${escHtml(game.bTotal)} - White ${escHtml(game.wTotal)} (${escHtml(game.moveCount)} moves)</span>`;
+    if (game.memo) html += `<span class="kifu-item-memo">📝 ${escHtml(game.memo)}</span>`;
     html += `</div>`;
     html += `<div class="kifu-item-buttons">`;
     html += `<button class="kifu-notation-btn" onclick="event.stopPropagation(); showSavedNotation(${idx})">Record</button>`;

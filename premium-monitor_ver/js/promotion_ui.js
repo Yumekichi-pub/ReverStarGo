@@ -86,7 +86,7 @@ function updatePromotionGameStatus() {
     statusEl.style.display = '';
     statusEl.innerHTML =
       `⚔ 修行ランクアップマッチ ${target ? target.rank + ' ' + target.name : ''}（RM 7番勝負）<br>` +
-      `第${tMatchNum}試合 ${tColor}（${trainingExam.wins}勝${trainingExam.losses}敗）`;
+      `第${escHtml(tMatchNum)}試合 ${tColor}（${escHtml(trainingExam.wins)}勝${escHtml(trainingExam.losses)}敗）`;
     return;
   }
   if (!promotionExam || !examGameActive) {   // v149: 息抜きの対局では帯を出さない
@@ -98,7 +98,7 @@ function updatePromotionGameStatus() {
   const matchLabel = getMatchLabel(promotionExam.winsNeeded, promotionExam.level);
   statusEl.style.display = '';
   const colorMark = humanColor === 'black' ? '●黒' : '○白';
-  statusEl.innerHTML = `⚔ ランクアップマッチ ${rankIcon(promotionExam.targetRank, 18)}${targetRank.name}（${matchLabel}）<br>第${matchNum}試合 ${colorMark}（${promotionExam.wins}勝${promotionExam.losses}敗）`;
+  statusEl.innerHTML = `⚔ ランクアップマッチ ${rankIcon(promotionExam.targetRank, 18)}${targetRank.name}（${matchLabel}）<br>第${escHtml(matchNum)}試合 ${colorMark}（${escHtml(promotionExam.wins)}勝${escHtml(promotionExam.losses)}敗）`;
 }
 
 document.getElementById('play-again-btn').addEventListener('click', () => {

@@ -180,8 +180,8 @@ function initGame() {
     }
   } else {
     const rIdx = calculateRank();
-    document.getElementById('black-role').innerHTML = humanColor === 'black' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
-    document.getElementById('white-role').innerHTML = humanColor === 'white' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
+    document.getElementById('black-role').innerHTML = humanColor === 'black' ? `${rankIcon(rIdx, 18)} ${escHtml(getPlayerName())}` : 'CPU';
+    document.getElementById('white-role').innerHTML = humanColor === 'white' ? `${rankIcon(rIdx, 18)} ${escHtml(getPlayerName())}` : 'CPU';
     document.getElementById('level-badge').style.display = '';
     // Premium-v10: 修行コースは trainingLevel (6/7/9/10) を表示。
     // ※ Premium-v11 で内部レベル体系が更新（MAX=Lv.8, FINAL=Lv.11）

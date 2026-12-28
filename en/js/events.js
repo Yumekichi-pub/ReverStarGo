@@ -177,8 +177,8 @@ function initGame() {
     }
   } else {
     const rIdx = calculateRank();
-    document.getElementById('black-role').innerHTML = humanColor === 'black' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
-    document.getElementById('white-role').innerHTML = humanColor === 'white' ? `${rankIcon(rIdx, 18)} ${getPlayerName()}` : 'CPU';
+    document.getElementById('black-role').innerHTML = humanColor === 'black' ? `${rankIcon(rIdx, 18)} ${escHtml(getPlayerName())}` : 'CPU';
+    document.getElementById('white-role').innerHTML = humanColor === 'white' ? `${rankIcon(rIdx, 18)} ${escHtml(getPlayerName())}` : 'CPU';
     document.getElementById('level-badge').style.display = '';
     // v156: 修行コースは trainingLevel (6/7/9/10) を出す。
     //   FINAL の cpuLevel=11 と太陽系 Lv.7 の内部値 11 が被るので、
