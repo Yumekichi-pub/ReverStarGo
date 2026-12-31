@@ -499,8 +499,15 @@ function _ysBuild(year) {
 function playYearShow(year) {
   if (_ysPlaying) return;
   _ysPlaying = true;
-  const snd = _ysSound();   // 押した流れの中で作らないと、音の出ない端末がある
   const ui = _ysBuild(year);
+  // v170: 見た目の部品（css）が届いていないと、見えないまま進んで「見た」ことに
+  //   なってしまう。そのときは始めずに、次に開いたときに流す
+  if (getComputedStyle(ui.el).position !== 'fixed') {
+    ui.el.remove();
+    _ysPlaying = false;
+    return;
+  }
+  const snd = _ysSound();   // 押した流れの中で作らないと、音の出ない端末がある
   const sky = _ysSky(ui.back, ui.front);
   let clock = 0, last = 0, raf = 0, started = false, finaleAt = 0, nextRocket = 0, rockets = 0;
   let goal = 0, now = 0, gathering = 0, script = [];

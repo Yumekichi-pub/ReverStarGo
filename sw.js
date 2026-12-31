@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reverstargo-v169';
+const CACHE_NAME = 'reverstargo-v170';
 const ASSETS = [
   '/',
   '/index.html',
@@ -77,14 +77,24 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// v170: 配信元は、どのファイルも端末に10分ためておく設定になっている。
+//   画面（HTML）はためたものを使わず、開くたびに最新かどうかを確かめる。
+//   js と css は、HTML に書いた ?v= の番号で、必ずその版のものになる。
+function fromNet(req) {
+  if (req.mode !== 'navigate') return fetch(req);
+  return fetch(req, { cache: 'no-cache' }).catch(() => fetch(req));
+}
+
 self.addEventListener('fetch', event => {
   event.respondWith(
-    fetch(event.request)
+    fromNet(event.request)
       .then(response => {
         const clone = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         return response;
       })
-      .catch(() => caches.match(event.request))
+      // 圏外：同じ版のものが無ければ、番号ちがいでも使う
+      .catch(() => caches.match(event.request)
+        .then(hit => hit || caches.match(event.request, { ignoreSearch: true })))
   );
 });
