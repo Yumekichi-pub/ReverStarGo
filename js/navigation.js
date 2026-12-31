@@ -112,9 +112,12 @@ function showPage(page) {
     document.getElementById('setup-daily').style.display = 'flex';
     renderCalendar();
     renderTrophies();
+    // v169: 年間トロフィーのお祝いをまだ見ていなければ流す
+    if (typeof playUnseenYearShow === 'function') playUnseenYearShow();
   } else if (page === 'trophies') {
     document.getElementById('setup-trophies').style.display = 'flex';
     renderTrophyList();
+    if (typeof playUnseenYearShow === 'function') playUnseenYearShow(); // v169
   } else if (page === 'rules') {
     document.getElementById('setup-rules').style.display = 'flex';
   } else if (page === 'kifu') {

@@ -60,7 +60,9 @@ function registerDailyCompletion(dateStr) {
   const progress = getMonthProgress(y, m);
   const monthCompleted = isMonthComplete(y, m);
   if (monthCompleted) justCompletedMonthKey = `${y}-${m}`;
-  return { dateStr, year: y, month: m, monthCompleted, progress };
+  // v169: その1日で、12か月が全部そろったか
+  const yearCompleted = monthCompleted && isYearComplete(y);
+  return { dateStr, year: y, month: m, monthCompleted, yearCompleted, progress };
 }
 
 function getTodayStr() {
@@ -191,6 +193,14 @@ function isMonthComplete(year, month) {
   return true;
 }
 
+// v169: 1月から12月まで、全部そろっているか
+function isYearComplete(year) {
+  for (let m = 1; m <= 12; m++) {
+    if (!isMonthComplete(year, m)) return false;
+  }
+  return true;
+}
+
 /* ============================================================
    v152: tap a trophy to see it full size
    Only trophies you have earned respond; months not yet complete
@@ -216,12 +226,16 @@ const TROPHY_COMMENTS = [
 const TROPHY_YEAR_COMMENT = 'All twelve months. Genuinely impressive.';
 const TROPHY_ZOOM_HINT = 'Tap to enlarge 🔍';
 
-function openTrophyZoom(src, title, comment) {
+function openTrophyZoom(src, title, comment, year) {
   const modal = document.getElementById('trophy-zoom-modal');
   if (!modal) return;
   document.getElementById('trophy-zoom-img').src = src;
   document.getElementById('trophy-zoom-title').textContent = title;
   document.getElementById('trophy-zoom-comment').textContent = comment;
+  // v169: 年間トロフィーのときだけ「もう一度見る」を出す
+  const replay = document.getElementById('trophy-zoom-replay');
+  replay.style.display = year ? '' : 'none';
+  replay.onclick = () => { closeTrophyZoom(); playYearShow(year); };
   modal.style.display = 'flex';
 }
 
@@ -230,9 +244,9 @@ function closeTrophyZoom() {
   if (modal) modal.style.display = 'none';
 }
 
-function makeTrophyZoomable(wrap, img, title, comment) {
+function makeTrophyZoomable(wrap, img, title, comment, year) {
   img.classList.add('trophy-zoomable');
-  img.onclick = () => openTrophyZoom(img.src, title, comment);
+  img.onclick = () => openTrophyZoom(img.src, title, comment, year);
   const hint = document.createElement('div');
   hint.className = 'trophy-zoom-hint';
   hint.textContent = TROPHY_ZOOM_HINT;
@@ -354,7 +368,7 @@ function renderTrophyList() {
     yearDiv.appendChild(yearLabel);
     if (yearComplete) {
       makeTrophyZoomable(yearDiv, yearImg,
-        `🏆 ${year} Complete!`, TROPHY_YEAR_COMMENT);
+        `🏆 ${year} Complete!`, TROPHY_YEAR_COMMENT, year);
     }
     section.appendChild(yearDiv);
 

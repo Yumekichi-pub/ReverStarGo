@@ -227,6 +227,7 @@ function endGame() {
   console.log(`[DIAG endGame] called: mv=${moveHistory.length}, stones=${Object.values(board).filter(v => v !== null).length}, cur=${current}`);
   let _dailyCelebrateKind = null; // v83: デイリー達成お祝いの種類 ('day'|'month'|null)
   let _dailyCelebrateMonth = null; // v83: 月コンプ時の月番号（トロフィー登場用）
+  let _dailyCelebrateYear = null; // v169: 年間コンプ時の年（特別なお祝い用）
   // v131: 終局したら時計を止める
   if (typeof clockStop === 'function') clockStop();
   // v131: 「これで終了」は完全終局のときだけ出す（既定は表示）
@@ -574,6 +575,10 @@ function endGame() {
             msg += `\n\n🏆 ${dailyCompletion.month}月コンプリート！\n全${dailyCompletion.progress.total}日達成 — トロフィー獲得！`;
             _dailyCelebrateKind = 'month';
             _dailyCelebrateMonth = dailyCompletion.month;
+            if (dailyCompletion.yearCompleted) { // v169: 12か月が全部そろった
+              msg += `\n\n👑 ${dailyCompletion.year}年コンプリート！\n12か月すべて達成 — 年間トロフィー獲得！`;
+              _dailyCelebrateYear = dailyCompletion.year;
+            }
           } else {
             // v163: 過去の日を埋めたときは「本日の」ではなくその日付を出す
             const _dHead = (dateToMark === getTodayStr())
@@ -615,6 +620,10 @@ function endGame() {
             msg += `\n\n🏆 ${dailyCompletion.month}月コンプリート！\n全${dailyCompletion.progress.total}日達成 — トロフィー獲得！`;
             _dailyCelebrateKind = 'month';
             _dailyCelebrateMonth = dailyCompletion.month;
+            if (dailyCompletion.yearCompleted) { // v169: 12か月が全部そろった
+              msg += `\n\n👑 ${dailyCompletion.year}年コンプリート！\n12か月すべて達成 — 年間トロフィー獲得！`;
+              _dailyCelebrateYear = dailyCompletion.year;
+            }
           } else {
             // v163: 過去の日を埋めたときは「本日の」ではなくその日付を出す
             const _dHead = (dateToMark === getTodayStr())
@@ -750,6 +759,10 @@ function endGame() {
       try { playSound('capture-praise'); } catch (e) {}
       if (typeof showConfetti === 'function') showConfetti(2500);
     }
+  }
+  // v169: 年間コンプのときは、月のお祝いに続けて特別な演出を流す
+  if (_dailyCelebrateYear && typeof scheduleYearShow === 'function') {
+    scheduleYearShow(_dailyCelebrateYear, perfectResult ? 5400 : 3800);
   }
   // v77: 試合終了で「ゲーム設定に戻る」を再有効化（通常終局は戻ってOK）
   updateRestartBtnState();
