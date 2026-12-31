@@ -57,6 +57,7 @@ function registerDailyCompletion(dateStr) {
   saveDailyData(data);
   const [y, m] = dateStr.split('-').map(Number);
   justCompletedDailyDate = dateStr;
+  justCompletedAt = Date.now(); // v171
   const progress = getMonthProgress(y, m);
   const monthCompleted = isMonthComplete(y, m);
   if (monthCompleted) justCompletedMonthKey = `${y}-${m}`;
@@ -69,6 +70,54 @@ function getTodayStr() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+
+/* ============================================================
+   v171: アプリを開いたまま日付が変わっても、カレンダーが追いつくようにする
+   それまでは「アプリを開いた時点の月」を覚えたままだったので、年が明けても
+   12月が出続けた（右の矢印を押すか、開き直せば1月になった）。
+   ============================================================ */
+let calNow = `${calYear}-${calMonth}`; // 最後に確かめた「今月」
+let calToday = getTodayStr();          // 最後に確かめた「今日」
+let justCompletedAt = 0;               // 直近の達成を記録した時刻
+
+/**
+ * 月が変わっていたら、「今月」を見ていた人だけ新しい月へ進める。
+ * 前の月を見ていた人（過去の日を埋めている途中など）は、そのまま。
+ */
+function followCalendarMonth() {
+  const d = new Date();
+  const now = `${d.getFullYear()}-${d.getMonth() + 1}`;
+  if (now === calNow) return;
+  const shown = `${calYear}-${calMonth}`;
+  if (shown === calNow) {
+    // 日付をまたいで勝ち、いま見ている月を埋めたばかりの人には、先にその日のお祝いと
+    // トロフィーの登場を見てもらう（1時間以内）。次に開いたときに進む。
+    if (justCompletedDailyDate && Date.now() - justCompletedAt < 60 * 60 * 1000) {
+      const [y, m] = justCompletedDailyDate.split('-').map(Number);
+      if (`${y}-${m}` === shown) return;
+    }
+    calYear = d.getFullYear();
+    calMonth = d.getMonth() + 1;
+  }
+  calNow = now;
+}
+
+// 日付が変わっていたら、メインのタイルと、いま出ているカレンダーを描き直す。
+// カレンダーが出ていないときは何もしない（開いたときに followCalendarMonth が進める）。
+function checkNewDay() {
+  const today = getTodayStr();
+  if (today === calToday) return;
+  calToday = today;
+  updateDailyTileDate();
+  if (document.getElementById('setup-daily').style.display === 'none') return;
+  followCalendarMonth();
+  renderCalendar();
+  renderTrophies();
+}
+setInterval(checkNewDay, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkNewDay();
+});
 
 /**
  * デイリーチャレンジのカレンダー UI を描画する。

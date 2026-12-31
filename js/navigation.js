@@ -9,6 +9,7 @@
 // ===== デイリータイルの日付表示 =====
 // メインメニューのデイリータイルに今日の「月・日」をカレンダー風に表示する。
 // showPage('main') のたびに呼ぶことで、日付が変わった後も表示が追従する。
+// v171: 画面を開いたままのときは、daily.js の checkNewDay() が呼ぶ。
 function updateDailyTileDate() {
   const monthEl = document.getElementById('daily-cal-month');
   const dayEl = document.getElementById('daily-cal-day');
@@ -110,6 +111,7 @@ function showPage(page) {
     document.getElementById('setup-account').style.display = 'flex';
   } else if (page === 'daily') {
     document.getElementById('setup-daily').style.display = 'flex';
+    followCalendarMonth(); // v171: 開いたまま月が変わっていたら、新しい月へ
     renderCalendar();
     renderTrophies();
     // v169: 年間トロフィーのお祝いをまだ見ていなければ流す
